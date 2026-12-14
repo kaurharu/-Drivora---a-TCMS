@@ -1,15 +1,45 @@
-import logo from './assets/drivora-logo.png';
+import { Navigate, Route, Routes } from 'react-router-dom';
 import { useAuth } from './auth/AuthContext.jsx';
+import ProtectedRoute, { homePath } from './auth/ProtectedRoute.jsx';
+import Layout from './components/Layout.jsx';
+import ChangePassword from './pages/ChangePassword.jsx';
+import ComingSoon from './pages/ComingSoon.jsx';
+import Login from './pages/Login.jsx';
 
-// Temporary home page: the real pages come in the next step
 export default function App() {
   const { user, loading } = useAuth();
+  if (loading) return <p className="page muted">Loading…</p>;
+
   return (
-    <div style={{ minHeight: '100vh', background: 'var(--navy)', display: 'grid', placeItems: 'center' }}>
-      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 16, color: '#fff' }}>
-        <img src={logo} alt="Drivora" className="logo" style={{ width: 240 }} />
-        <p>{loading ? 'Checking…' : user ? `Signed in as ${user.name}` : 'Not signed in'}</p>
-      </div>
-    </div>
+    <Routes>
+      <Route path="/login" element={<Login />} />
+      <Route path="/change-password" element={<ChangePassword />} />
+
+      {/* Admin pages */}
+      <Route element={<ProtectedRoute roles={['admin']}><Layout /></ProtectedRoute>}>
+        <Route path="/admin/contractors" element={<ComingSoon title="Contractors" />} />
+      </Route>
+
+      {/* Contractor pages */}
+      <Route element={<ProtectedRoute roles={['contractor']}><Layout /></ProtectedRoute>}>
+        <Route path="/contractor" element={<ComingSoon title="Home" />} />
+        <Route path="/contractor/shifts" element={<ComingSoon title="Shifts" />} />
+        <Route path="/contractor/drivers" element={<ComingSoon title="Drivers" />} />
+        <Route path="/contractor/trucks" element={<ComingSoon title="Trucks" />} />
+        <Route path="/contractor/sites" element={<ComingSoon title="Sites" />} />
+        <Route path="/contractor/profile" element={<ComingSoon title="Company profile" />} />
+      </Route>
+
+      {/* Driver pages: drivers, and contractors who also drive */}
+      <Route element={<ProtectedRoute roles={['driver', 'contractor']} needsDriver><Layout /></ProtectedRoute>}>
+        <Route path="/driver/shifts" element={<ComingSoon title="My shifts" />} />
+        <Route path="/driver/hours" element={<ComingSoon title="My hours" />} />
+        <Route path="/driver/availability" element={<ComingSoon title="My availability" />} />
+        <Route path="/driver/profile" element={<ComingSoon title="My driver profile" />} />
+      </Route>
+
+      {/* Anything else: send people to their own home page */}
+      <Route path="*" element={<Navigate to={homePath(user)} replace />} />
+    </Routes>
   );
 }
