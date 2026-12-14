@@ -8,7 +8,8 @@ router.use(requireAuth, requireRole('contractor'), requirePasswordChanged);
 
 const profileSql = `
   SELECT c.contractor_id, c.company_name, c.trading_name, c.abn, c.acn, c.gst_registered,
-         c.business_address, u.full_name, u.email, u.phone
+         c.business_address, u.full_name, u.email, u.phone,
+         (SELECT driver_id FROM drivers d WHERE d.user_id = c.user_id) AS own_driver_id
     FROM contractors c JOIN users u ON u.user_id = c.user_id
    WHERE c.contractor_id = $1`;
 
@@ -49,6 +50,26 @@ router.patch('/profile', async (req, res) => {
   );
   const { rows } = await query(profileSql, [req.user.contractorId]);
   res.json(rows[0]);
+});
+
+// ---------- NEW in Step 5i ----------
+
+// POST /api/contractor/owner-driver  - "I also drive"
+router.post('/owner-driver', async (req, res) => {
+  try {
+    const { rows } = await query(
+      `INSERT INTO drivers (user_id, contractor_id, is_owner_driver, joining_date)
+       VALUES ($1, $2, true, CURRENT_DATE) RETURNING driver_id`,
+      [req.user.userId, req.user.contractorId]
+    );
+    res.status(201).json({
+      driverId: rows[0].driver_id,
+      message: 'You can now be put on shifts. Sign in again to see your own driving pages.',
+    });
+  } catch (err) {
+    if (err.code === '23505') return res.status(409).json({ message: 'You are already set up as a driver' });
+    throw err;
+  }
 });
 
 export default router;
