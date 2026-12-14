@@ -7,6 +7,11 @@ import ComingSoon from './pages/ComingSoon.jsx';
 import Login from './pages/Login.jsx';
 import AdminContractors from './pages/admin/AdminContractors.jsx';
 import AdminNewContractor from './pages/admin/AdminNewContractor.jsx';
+import AddDriver from './pages/contractor/AddDriver.jsx';
+import DriverDetail from './pages/contractor/DriverDetail.jsx';
+import Drivers from './pages/contractor/Drivers.jsx';
+import Sites from './pages/contractor/Sites.jsx';
+import Trucks from './pages/contractor/Trucks.jsx';
 
 export default function App() {
   const { user, loading } = useAuth();
@@ -27,9 +32,11 @@ export default function App() {
       <Route element={<ProtectedRoute roles={['contractor']}><Layout /></ProtectedRoute>}>
         <Route path="/contractor" element={<ComingSoon title="Home" />} />
         <Route path="/contractor/shifts" element={<ComingSoon title="Shifts" />} />
-        <Route path="/contractor/drivers" element={<ComingSoon title="Drivers" />} />
-        <Route path="/contractor/trucks" element={<ComingSoon title="Trucks" />} />
-        <Route path="/contractor/sites" element={<ComingSoon title="Sites" />} />
+        <Route path="/contractor/drivers" element={<Drivers />} />
+        <Route path="/contractor/drivers/new" element={<AddDriver />} />
+        <Route path="/contractor/drivers/:id" element={<DriverDetail />} />
+        <Route path="/contractor/trucks" element={<Trucks />} />
+        <Route path="/contractor/sites" element={<Sites />} />
         <Route path="/contractor/profile" element={<ComingSoon title="Company profile" />} />
       </Route>
 
