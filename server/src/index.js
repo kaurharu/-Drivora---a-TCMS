@@ -11,6 +11,7 @@ import meRoutes from './routes/me.js';
 import shiftPlanRoutes from './routes/shift-plans.js';
 import shiftRoutes from './routes/shifts.js';
 import siteRoutes from './routes/sites.js';
+import teamRoutes from './routes/team.js';
 import timeEntryRoutes from './routes/time-entries.js';
 import truckRoutes from './routes/trucks.js';
 
@@ -40,6 +41,7 @@ app.use('/api/shifts', shiftPlanRoutes);
 app.use('/api/shifts', shiftRoutes);
 app.use('/api/me', meRoutes);
 app.use('/api/time-entries', timeEntryRoutes);
+app.use('/api/team', teamRoutes);
 
 app.use((err, req, res, next) => {
   console.error(err);
