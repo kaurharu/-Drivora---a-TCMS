@@ -7,6 +7,7 @@ import adminRoutes from './routes/admin.js';
 import authRoutes from './routes/auth.js';
 import contractorRoutes from './routes/contractor.js';
 import siteRoutes from './routes/sites.js';
+import truckRoutes from './routes/trucks.js';
 
 const app = express();
 
@@ -28,6 +29,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/contractor', contractorRoutes);
 app.use('/api/sites', siteRoutes);
+app.use('/api/trucks', truckRoutes);
 
 app.use((err, req, res, next) => {
   console.error(err);
