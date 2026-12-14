@@ -6,6 +6,7 @@ import { query } from './db.js';
 import adminRoutes from './routes/admin.js';
 import authRoutes from './routes/auth.js';
 import contractorRoutes from './routes/contractor.js';
+import siteRoutes from './routes/sites.js';
 
 const app = express();
 
@@ -26,6 +27,7 @@ app.get('/api/health', async (req, res) => {
 app.use('/api/auth', authRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/contractor', contractorRoutes);
+app.use('/api/sites', siteRoutes);
 
 app.use((err, req, res, next) => {
   console.error(err);
