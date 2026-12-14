@@ -1,0 +1,101 @@
+import { Router } from 'express';
+import { z } from 'zod';
+import { query } from '../db.js';
+import { requireAuth, requirePasswordChanged } from '../middleware/auth.js';
+
+const router = Router();
+
+// Anyone with a driver record: a driver, or a contractor who also drives
+function requireDriver(req, res, next) {
+  if (!req.user?.driverId) return res.status(403).json({ message: 'Only drivers can use this' });
+  next();
+}
+router.use(requireAuth, requirePasswordChanged, requireDriver);
+
+const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
+
+// GET /api/me/shifts?from=2026-12-14&to=2026-12-20
+router.get('/shifts', async (req, res) => {
+  const from = isoDate.safeParse(req.query.from);
+  const to = isoDate.safeParse(req.query.to);
+  if (!from.success || !to.success) return res.status(400).json({ message: 'from and to dates are required (YYYY-MM-DD)' });
+
+  const { rows } = await query(
+    `SELECT s.shift_id, s.shift_date, to_char(s.start_time, 'HH24:MI') AS start_time,
+            s.vehicle_type, s.shift_description, s.shift_status,
+            si.site_name, si.site_address, t.registration_number AS truck_rego, t.truck_name
+       FROM shift_assignments a
+       JOIN shifts s  ON s.shift_id = a.shift_id
+       JOIN sites si  ON si.site_id = s.site_id
+       LEFT JOIN trucks t ON t.truck_id = a.truck_id
+      WHERE a.driver_id = $1 AND a.assignment_status = 'active'
+        AND s.shift_status <> 'cancelled'
+        AND s.shift_date BETWEEN $2 AND $3
+      ORDER BY s.shift_date, s.start_time`,
+    [req.user.driverId, from.data, to.data]
+  );
+  res.json(rows);
+});
+
+// GET /api/me/availability?from=...&to=...
+router.get('/availability', async (req, res) => {
+  const from = isoDate.safeParse(req.query.from);
+  const to = isoDate.safeParse(req.query.to);
+  if (!from.success || !to.success) return res.status(400).json({ message: 'from and to dates are required (YYYY-MM-DD)' });
+
+  const { rows } = await query(
+    `SELECT available_date, availability_status, notes FROM driver_availability
+      WHERE driver_id = $1 AND available_date BETWEEN $2 AND $3
+      ORDER BY available_date`,
+    [req.user.driverId, from.data, to.data]
+  );
+  res.json(rows);
+});
+
+const availabilitySchema = z.object({
+  days: z.array(z.object({
+    date: isoDate,
+    status: z.enum(['available', 'unavailable']).nullable(), // null = clear the day
+    notes: z.string().trim().max(200).optional().or(z.literal('')),
+  })).min(1).max(31),
+});
+
+// PUT /api/me/availability   body: { "days": [ { "date": "...", "status": "unavailable" }, ... ] }
+router.put('/availability', async (req, res) => {
+  const parsed = availabilitySchema.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ message: 'Please check the days' });
+
+  const saved = [];
+  const blocked = [];
+  for (const day of parsed.data.days) {
+    if (day.status === null) {
+      await query('DELETE FROM driver_availability WHERE driver_id = $1 AND available_date = $2', [req.user.driverId, day.date]);
+      continue;
+    }
+    // Can't mark a day unavailable when already on a shift: the contractor has to move it first
+    if (day.status === 'unavailable') {
+      const onShift = await query(
+        `SELECT 1 FROM shift_assignments a JOIN shifts s ON s.shift_id = a.shift_id
+          WHERE a.driver_id = $1 AND a.assignment_status = 'active'
+            AND s.shift_status <> 'cancelled' AND s.shift_date = $2`,
+        [req.user.driverId, day.date]);
+      if (onShift.rowCount) { blocked.push(day.date); continue; }
+    }
+    // "Upsert": insert, or update if that day is already saved
+    await query(
+      `INSERT INTO driver_availability (driver_id, available_date, availability_status, notes)
+       VALUES ($1, $2, $3, $4)
+       ON CONFLICT (driver_id, available_date)
+       DO UPDATE SET availability_status = EXCLUDED.availability_status, notes = EXCLUDED.notes`,
+      [req.user.driverId, day.date, day.status, day.notes || null]);
+    saved.push(day.date);
+  }
+
+  res.json({
+    saved,
+    blocked,
+    message: blocked.length ? 'Some days were not changed because you already have a shift. Ask your contractor.' : 'Saved',
+  });
+});
+
+export default router;
