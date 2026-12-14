@@ -12,6 +12,7 @@ function menuFor(user) {
     { to: '/driver/shifts', label: 'My shifts' },
     { to: '/driver/hours', label: 'My hours' },
     { to: '/driver/availability', label: 'My availability' },
+    { to: '/driver/invoice', label: 'Invoice' },
     { to: '/driver/profile', label: 'My driver profile' },
   ];
   if (user.role === 'driver') return driving;

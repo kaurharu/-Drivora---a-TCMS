@@ -18,6 +18,8 @@ const profileSql = `
          (d.licence_expiry - (now() AT TIME ZONE 'Australia/Brisbane')::date) AS licence_days_left,
          d.own_company_name, d.own_company_acn, d.own_company_abn, d.use_company_on_invoice,
          COALESCE(c.trading_name, c.company_name) AS contractor_name,
+         c.company_name AS contractor_company, c.abn AS contractor_abn, c.acn AS contractor_acn,
+         c.business_address AS contractor_address,
          t.registration_number AS regular_truck_rego
     FROM drivers d
     JOIN users u ON u.user_id = d.user_id

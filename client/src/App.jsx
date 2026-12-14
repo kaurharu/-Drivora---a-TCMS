@@ -17,6 +17,7 @@ import Sites from './pages/contractor/Sites.jsx';
 import Trucks from './pages/contractor/Trucks.jsx';
 import MyAvailability from './pages/driver/MyAvailability.jsx';
 import MyHours from './pages/driver/MyHours.jsx';
+import MyInvoice from './pages/driver/MyInvoice.jsx';
 import MyProfile from './pages/driver/MyProfile.jsx';
 import MyShifts from './pages/driver/MyShifts.jsx';
 
@@ -54,6 +55,7 @@ export default function App() {
         <Route path="/driver/hours" element={<MyHours />} />
         <Route path="/driver/availability" element={<MyAvailability />} />
         <Route path="/driver/profile" element={<MyProfile />} />
+        <Route path="/driver/invoice" element={<MyInvoice />} />
       </Route>
 
       {/* Anything else: send people to their own home page */}
