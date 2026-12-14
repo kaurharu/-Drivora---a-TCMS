@@ -81,4 +81,110 @@ router.patch('/:id/cancel', async (req, res) => {
   res.json(rows[0]);
 });
 
+// ---------- NEW in Step 5g ----------
+
+// After any allocation change: "allocated" when full, otherwise "open"
+async function refreshStatus(shiftId) {
+  await query(
+    `UPDATE shifts s SET shift_status = CASE
+        WHEN (SELECT count(*) FROM shift_assignments a
+               WHERE a.shift_id = s.shift_id AND a.assignment_status = 'active') >= s.required_drivers
+        THEN 'allocated' ELSE 'open' END
+      WHERE s.shift_id = $1 AND s.shift_status IN ('open', 'allocated')`,
+    [shiftId]
+  );
+}
+
+async function getShift(shiftId, contractorId) {
+  const { rows } = await query(
+    `${shiftSql} WHERE s.shift_id = $1 AND s.contractor_id = $2 GROUP BY s.shift_id, si.site_name`,
+    [shiftId, contractorId]
+  );
+  return rows[0];
+}
+
+// GET /api/shifts/:id
+router.get('/:id', async (req, res) => {
+  const shift = await getShift(Number(req.params.id), req.user.contractorId);
+  if (!shift) return res.status(404).json({ message: 'Shift not found' });
+  res.json(shift);
+});
+
+const allocateSchema = z.object({
+  driverId: z.number().int(),
+  truckId: z.number().int().optional(),
+});
+
+// POST /api/shifts/:id/assignments   body: { "driverId": 1, "truckId": 1 }
+router.post('/:id/assignments', async (req, res) => {
+  const parsed = allocateSchema.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ message: 'Choose a driver' });
+  const { driverId, truckId } = parsed.data;
+  const shiftId = Number(req.params.id);
+  const cid = req.user.contractorId;
+
+  const shift = await getShift(shiftId, cid);
+  if (!shift) return res.status(404).json({ message: 'Shift not found' });
+  if (shift.shift_status === 'cancelled') return res.status(409).json({ message: 'This shift is cancelled' });
+  if (shift.drivers.length >= shift.required_drivers) return res.status(409).json({ message: 'This shift is already full' });
+
+  // 1. Driver belongs to this contractor and is active
+  const driver = await query(
+    `SELECT 1 FROM drivers WHERE driver_id = $1 AND contractor_id = $2 AND driver_status = 'active'`, [driverId, cid]);
+  if (!driver.rowCount) return res.status(400).json({ message: 'Driver not found' });
+
+  // 2. Driver hasn't marked the day unavailable
+  const away = await query(
+    `SELECT 1 FROM driver_availability
+      WHERE driver_id = $1 AND available_date = $2 AND availability_status = 'unavailable'`,
+    [driverId, shift.shift_date]);
+  if (away.rowCount) return res.status(409).json({ message: 'This driver is unavailable on that day' });
+
+  // 3. Driver isn't on another shift that day
+  const busy = await query(
+    `SELECT 1 FROM shift_assignments a JOIN shifts s ON s.shift_id = a.shift_id
+      WHERE a.driver_id = $1 AND a.assignment_status = 'active' AND s.shift_status <> 'cancelled'
+        AND s.shift_date = $2 AND s.shift_id <> $3`,
+    [driverId, shift.shift_date, shiftId]);
+  if (busy.rowCount) return res.status(409).json({ message: 'This driver already has a shift that day' });
+
+  // 4. Truck belongs to this contractor, is active, and isn't out on another shift that day
+  if (truckId) {
+    const truck = await query(`SELECT truck_status FROM trucks WHERE truck_id = $1 AND contractor_id = $2`, [truckId, cid]);
+    if (!truck.rowCount) return res.status(400).json({ message: 'Truck not found' });
+    if (truck.rows[0].truck_status !== 'active') return res.status(409).json({ message: 'This truck is not available (in service or inactive)' });
+
+    const booked = await query(
+      `SELECT 1 FROM shift_assignments a JOIN shifts s ON s.shift_id = a.shift_id
+        WHERE a.truck_id = $1 AND a.assignment_status = 'active' AND s.shift_status <> 'cancelled'
+          AND s.shift_date = $2 AND s.shift_id <> $3`,
+      [truckId, shift.shift_date, shiftId]);
+    if (booked.rowCount) return res.status(409).json({ message: 'This truck is already booked that day' });
+  }
+
+  try {
+    await query(`INSERT INTO shift_assignments (shift_id, driver_id, truck_id) VALUES ($1, $2, $3)`,
+      [shiftId, driverId, truckId ?? null]);
+  } catch (err) {
+    if (err.code === '23505') return res.status(409).json({ message: 'This driver is already on this shift' });
+    throw err;
+  }
+  await refreshStatus(shiftId);
+  res.status(201).json(await getShift(shiftId, cid));
+});
+
+// DELETE /api/shifts/:id/assignments/:assignmentId
+router.delete('/:id/assignments/:assignmentId', async (req, res) => {
+  const shiftId = Number(req.params.id);
+  const result = await query(
+    `DELETE FROM shift_assignments a USING shifts s
+      WHERE a.shift_assignment_id = $1 AND a.shift_id = $2
+        AND s.shift_id = a.shift_id AND s.contractor_id = $3`,
+    [Number(req.params.assignmentId), shiftId, req.user.contractorId]
+  );
+  if (!result.rowCount) return res.status(404).json({ message: 'Allocation not found' });
+  await refreshStatus(shiftId);
+  res.json(await getShift(shiftId, req.user.contractorId));
+});
+
 export default router;
