@@ -73,3 +73,8 @@ body:has(.auth-screen:not(.light)) { background: var(--navy); }
   .content { margin-left: 280px; }
   .hide-wide { display: none; }
 }
+
+/* ---------- Added in Step 7d: lists and forms ---------- */
+.grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+.two-col { display: grid; gap: 12px; grid-template-columns: 1fr 1fr; }
+@media (max-width: 420px) { .two-col { grid-template-columns: 1fr; } }

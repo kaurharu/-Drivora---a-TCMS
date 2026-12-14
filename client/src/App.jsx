@@ -5,6 +5,8 @@ import Layout from './components/Layout.jsx';
 import ChangePassword from './pages/ChangePassword.jsx';
 import ComingSoon from './pages/ComingSoon.jsx';
 import Login from './pages/Login.jsx';
+import AdminContractors from './pages/admin/AdminContractors.jsx';
+import AdminNewContractor from './pages/admin/AdminNewContractor.jsx';
 
 export default function App() {
   const { user, loading } = useAuth();
@@ -17,7 +19,8 @@ export default function App() {
 
       {/* Admin pages */}
       <Route element={<ProtectedRoute roles={['admin']}><Layout /></ProtectedRoute>}>
-        <Route path="/admin/contractors" element={<ComingSoon title="Contractors" />} />
+        <Route path="/admin/contractors" element={<AdminContractors />} />
+        <Route path="/admin/contractors/new" element={<AdminNewContractor />} />
       </Route>
 
       {/* Contractor pages */}
