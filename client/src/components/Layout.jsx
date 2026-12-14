@@ -33,8 +33,9 @@ export default function Layout() {
   const [open, setOpen] = useState(false);
 
   async function handleLogout() {
+    const wasAdmin = user?.role === 'admin';
     await logout();
-    navigate('/login', { replace: true });
+    navigate(wasAdmin ? '/admin-login' : '/login', { replace: true });
   }
 
   if (!user) return null; // signed out: nothing to show (the guard sends you to /login)

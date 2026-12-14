@@ -15,7 +15,11 @@ export default function ProtectedRoute({ roles, needsDriver = false, children })
   const location = useLocation();
 
   if (loading) return <p className="page muted">Loading…</p>;
-  if (!user) return <Navigate to="/login" replace state={{ from: location.pathname }} />;
+  if (!user) {
+    // Someone opening an admin page while signed out goes to the admin sign-in page
+    const adminArea = location.pathname.startsWith('/admin');
+    return <Navigate to={adminArea ? '/admin-login' : '/login'} replace state={{ from: location.pathname }} />;
+  }
   if (user.mustChangePassword) return <Navigate to="/change-password" replace />;
   if (roles && !roles.includes(user.role)) return <Navigate to={homePath(user)} replace />;
   if (needsDriver && !user.driverId) return <Navigate to={homePath(user)} replace />;

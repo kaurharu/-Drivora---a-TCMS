@@ -28,6 +28,7 @@ export default function App() {
   return (
     <Routes>
       <Route path="/login" element={<Login />} />
+      <Route path="/admin-login" element={<Login admin />} />
       <Route path="/change-password" element={<ChangePassword />} />
 
       {/* Admin pages */}

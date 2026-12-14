@@ -122,3 +122,9 @@ body:has(.auth-screen:not(.light)) { background: var(--navy); }
   .page { padding: 0; max-width: none; }
   .invoice { border: 0; padding: 0; max-width: none; }
 }
+
+/* ---------- Added in Step 10a: show/hide password ---------- */
+.password-field { position: relative; display: flex; }
+.password-field input { flex: 1; padding-right: 72px; }
+.show-btn { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); min-height: 36px; padding: 0 12px;
+            border: 0; border-radius: 8px; background: var(--bg); color: var(--blue); font: inherit; font-weight: 600; font-size: 13px; cursor: pointer; }
