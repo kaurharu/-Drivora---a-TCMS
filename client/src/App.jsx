@@ -10,6 +10,8 @@ import AdminNewContractor from './pages/admin/AdminNewContractor.jsx';
 import AddDriver from './pages/contractor/AddDriver.jsx';
 import DriverDetail from './pages/contractor/DriverDetail.jsx';
 import Drivers from './pages/contractor/Drivers.jsx';
+import NewShift from './pages/contractor/NewShift.jsx';
+import Shifts from './pages/contractor/Shifts.jsx';
 import Sites from './pages/contractor/Sites.jsx';
 import Trucks from './pages/contractor/Trucks.jsx';
 
@@ -31,7 +33,8 @@ export default function App() {
       {/* Contractor pages */}
       <Route element={<ProtectedRoute roles={['contractor']}><Layout /></ProtectedRoute>}>
         <Route path="/contractor" element={<ComingSoon title="Home" />} />
-        <Route path="/contractor/shifts" element={<ComingSoon title="Shifts" />} />
+        <Route path="/contractor/shifts" element={<Shifts />} />
+        <Route path="/contractor/shifts/new" element={<NewShift />} />
         <Route path="/contractor/drivers" element={<Drivers />} />
         <Route path="/contractor/drivers/new" element={<AddDriver />} />
         <Route path="/contractor/drivers/:id" element={<DriverDetail />} />
