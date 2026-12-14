@@ -7,6 +7,7 @@ import adminRoutes from './routes/admin.js';
 import authRoutes from './routes/auth.js';
 import contractorRoutes from './routes/contractor.js';
 import driverRoutes from './routes/drivers.js';
+import shiftPlanRoutes from './routes/shift-plans.js';
 import shiftRoutes from './routes/shifts.js';
 import siteRoutes from './routes/sites.js';
 import truckRoutes from './routes/trucks.js';
@@ -33,6 +34,7 @@ app.use('/api/contractor', contractorRoutes);
 app.use('/api/sites', siteRoutes);
 app.use('/api/trucks', truckRoutes);
 app.use('/api/drivers', driverRoutes);
+app.use('/api/shifts', shiftPlanRoutes);
 app.use('/api/shifts', shiftRoutes);
 
 app.use((err, req, res, next) => {
