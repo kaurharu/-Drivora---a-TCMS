@@ -10,7 +10,9 @@ import AdminNewContractor from './pages/admin/AdminNewContractor.jsx';
 import AddDriver from './pages/contractor/AddDriver.jsx';
 import DriverDetail from './pages/contractor/DriverDetail.jsx';
 import Drivers from './pages/contractor/Drivers.jsx';
+import ContractorHome from './pages/contractor/Home.jsx';
 import NewShift from './pages/contractor/NewShift.jsx';
+import ContractorProfile from './pages/contractor/Profile.jsx';
 import Shifts from './pages/contractor/Shifts.jsx';
 import Sites from './pages/contractor/Sites.jsx';
 import Trucks from './pages/contractor/Trucks.jsx';
@@ -32,7 +34,7 @@ export default function App() {
 
       {/* Contractor pages */}
       <Route element={<ProtectedRoute roles={['contractor']}><Layout /></ProtectedRoute>}>
-        <Route path="/contractor" element={<ComingSoon title="Home" />} />
+        <Route path="/contractor" element={<ContractorHome />} />
         <Route path="/contractor/shifts" element={<Shifts />} />
         <Route path="/contractor/shifts/new" element={<NewShift />} />
         <Route path="/contractor/drivers" element={<Drivers />} />
@@ -40,7 +42,7 @@ export default function App() {
         <Route path="/contractor/drivers/:id" element={<DriverDetail />} />
         <Route path="/contractor/trucks" element={<Trucks />} />
         <Route path="/contractor/sites" element={<Sites />} />
-        <Route path="/contractor/profile" element={<ComingSoon title="Company profile" />} />
+        <Route path="/contractor/profile" element={<ContractorProfile />} />
       </Route>
 
       {/* Driver pages: drivers, and contractors who also drive */}
