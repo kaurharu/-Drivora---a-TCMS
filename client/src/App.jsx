@@ -3,7 +3,6 @@ import { useAuth } from './auth/AuthContext.jsx';
 import ProtectedRoute, { homePath } from './auth/ProtectedRoute.jsx';
 import Layout from './components/Layout.jsx';
 import ChangePassword from './pages/ChangePassword.jsx';
-import ComingSoon from './pages/ComingSoon.jsx';
 import Login from './pages/Login.jsx';
 import AdminContractors from './pages/admin/AdminContractors.jsx';
 import AdminNewContractor from './pages/admin/AdminNewContractor.jsx';
@@ -16,6 +15,10 @@ import ContractorProfile from './pages/contractor/Profile.jsx';
 import Shifts from './pages/contractor/Shifts.jsx';
 import Sites from './pages/contractor/Sites.jsx';
 import Trucks from './pages/contractor/Trucks.jsx';
+import MyAvailability from './pages/driver/MyAvailability.jsx';
+import MyHours from './pages/driver/MyHours.jsx';
+import MyProfile from './pages/driver/MyProfile.jsx';
+import MyShifts from './pages/driver/MyShifts.jsx';
 
 export default function App() {
   const { user, loading } = useAuth();
@@ -47,10 +50,10 @@ export default function App() {
 
       {/* Driver pages: drivers, and contractors who also drive */}
       <Route element={<ProtectedRoute roles={['driver', 'contractor']} needsDriver><Layout /></ProtectedRoute>}>
-        <Route path="/driver/shifts" element={<ComingSoon title="My shifts" />} />
-        <Route path="/driver/hours" element={<ComingSoon title="My hours" />} />
-        <Route path="/driver/availability" element={<ComingSoon title="My availability" />} />
-        <Route path="/driver/profile" element={<ComingSoon title="My driver profile" />} />
+        <Route path="/driver/shifts" element={<MyShifts />} />
+        <Route path="/driver/hours" element={<MyHours />} />
+        <Route path="/driver/availability" element={<MyAvailability />} />
+        <Route path="/driver/profile" element={<MyProfile />} />
       </Route>
 
       {/* Anything else: send people to their own home page */}
