@@ -1,0 +1,18 @@
+## Development notes
+
+Drivora was built in stages. Version 1 (MVP) was planned and documented first (SRS, system design, UI mockups, test plan), then built step by step.
+
+After testing Version 1, I moved faster on Versions 2 to 4 by working with **Claude (AI assistant)** as a pair programmer. I tested each part, reported the issues I found, reviewed the generated changes, then applied, migrated and deployed them myself.
+
+**What was added in this round**
+- Profiles: photo or company logo, inductions, emergency contact, show/hide password
+- Driver: availability (Available/Off by day), invoices with GST included or excluded, sent in-app
+- Contractor: allocate drivers and trucks, edit, cancel or delete shifts, plan a week, copy shifts for several weeks
+- Drivers page: weekly availability boxes with a calendar, full driver details
+- Trucks: rego expiry, service due, notes shown to the driver as "About truck"
+- Leave: apply, approve or decline, approved days block shifts
+- Payments, run sheets and fuel with photo and PDF uploads
+- Notice board and team chat
+- Installable PWA with an iPhone-friendly layout
+
+**Tech:** React + Vite, Node.js/Express, PostgreSQL (Neon), Vercel, Render.
