@@ -184,3 +184,14 @@ a.role-pill { color: #fff; text-decoration: none; }
 .plan-day { flex-direction: row !important; align-items: center; gap: 8px; }
 .plan-day input { min-height: 0; width: 20px; height: 20px; }
 @media (min-width: 700px) { .plan-row { grid-template-columns: 110px 120px 1fr 140px; } }
+
+/* ---------- Added in Part 4: drivers ---------- */
+.avail-boxes { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; max-width: 320px; }
+.avail-box { text-align: center; font-size: 12px; font-weight: 700; padding: 4px 0; border-radius: 6px;
+             border: 1px solid var(--line-2); color: var(--muted); background: #fff; }
+.avail-box.yes { background: #DCFCE7; border-color: #DCFCE7; color: #166534; }
+.avail-box.no { background: #E2E8F0; border-color: #E2E8F0; color: var(--muted); text-decoration: line-through; }
+.kv { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-top: 1px solid var(--line); font-size: 14px; }
+.kv > span:last-child { text-align: right; }
+.detail-grid { display: grid; gap: 12px; grid-template-columns: 1fr; }
+@media (min-width: 900px) { .detail-grid { grid-template-columns: 1fr 1fr; } }
