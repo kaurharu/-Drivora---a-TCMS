@@ -20,6 +20,8 @@ import leaveRoutes from './routes/leave.js';
 import invoiceRoutes from './routes/invoices.js';
 import runSheetRoutes from './routes/run-sheets.js';
 import fuelRoutes from './routes/fuel.js';
+import noticeRoutes from './routes/notices.js';
+import chatRoutes from './routes/chat.js';
 
 const app = express();
 
@@ -54,6 +56,8 @@ app.use('/api/leave', leaveRoutes);
 app.use('/api/invoices', invoiceRoutes);
 app.use('/api/run-sheets', runSheetRoutes);
 app.use('/api/fuel', fuelRoutes);
+app.use('/api/notices', noticeRoutes);
+app.use('/api/chat', chatRoutes);
 
 app.use((err, req, res, next) => {
   console.error(err);

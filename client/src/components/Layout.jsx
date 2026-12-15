@@ -5,7 +5,7 @@ import { useAuth } from '../auth/AuthContext.jsx';
 import Avatar from './Avatar.jsx';
 import logo from '../assets/drivora-logo.png';
 
-// The full menu for each role. "soon: true" marks preview pages (sample data until a later version).
+// The full menu for each role. "soon: true" would mark a page that is not ready yet (none right now).
 const DRIVING = [
   { to: '/driver/shifts', label: 'My shifts', badge: 'newShifts' },
   { to: '/driver/hours', label: 'My hours' },
@@ -17,8 +17,8 @@ const DRIVING = [
   { to: '/driver/fuel', label: 'Add fuel' },
 ];
 const TEAM = [
-  { to: '/notice-board', label: 'Notice board', soon: true },
-  { to: '/team-chat', label: 'Team chat', soon: true },
+  { to: '/notice-board', label: 'Notice board', badge: 'newNotices' },
+  { to: '/team-chat', label: 'Team chat', badge: 'unreadChat' },
 ];
 const CONTRACTOR = [
   { to: '/contractor', label: 'Home', end: true },
@@ -59,17 +59,20 @@ export default function Layout() {
   const [open, setOpen] = useState(false);
   const [counts, setCounts] = useState({ newShifts: 0, pendingLeave: 0 });
 
-  // Numbers for the menu badges: new shifts (drivers), leave waiting and unpaid invoices (contractors).
+  // Numbers for the menu badges: new shifts (drivers), leave waiting and unpaid invoices (contractors),
+  // and new notices and chat messages (everyone in a team).
   // Checked again on every page change, and pages can ask for a refresh.
   const driverId = user?.driverId;
   const isContractor = user?.role === 'contractor';
+  const inTeam = Boolean(user?.contractorId) && user?.role !== 'admin';
   const refreshCounts = useCallback(() => {
     if (driverId) api('/me/notifications').then(r => setCounts(c => ({ ...c, ...r }))).catch(() => {});
+    if (inTeam) api('/chat/unread').then(r => setCounts(c => ({ ...c, ...r }))).catch(() => {});
     if (isContractor) {
       api('/leave/team/count').then(r => setCounts(c => ({ ...c, ...r }))).catch(() => {});
       api('/invoices/team/count').then(r => setCounts(c => ({ ...c, ...r }))).catch(() => {});
     }
-  }, [driverId, isContractor]);
+  }, [driverId, isContractor, inTeam]);
   useEffect(refreshCounts, [refreshCounts, location.pathname]);
 
   async function handleLogout() {

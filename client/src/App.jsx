@@ -28,8 +28,8 @@ import TeamRunSheets from './pages/contractor/TeamRunSheets.jsx';
 import Fuel from './pages/Fuel.jsx';
 import Payments from './pages/Payments.jsx';
 import InvoiceView from './pages/InvoiceView.jsx';
-import NoticeBoard from './pages/preview/NoticeBoard.jsx';
-import TeamChat from './pages/preview/TeamChat.jsx';
+import NoticeBoard from './pages/NoticeBoard.jsx';
+import TeamChat from './pages/TeamChat.jsx';
 
 export default function App() {
   const { user, loading } = useAuth();
