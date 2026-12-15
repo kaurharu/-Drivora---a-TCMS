@@ -20,10 +20,13 @@ import MyHours from './pages/driver/MyHours.jsx';
 import MyAvailability from './pages/driver/MyAvailability.jsx';
 import MyProfile from './pages/driver/MyProfile.jsx';
 import MyInvoice from './pages/driver/MyInvoice.jsx';
-import ComingSoon from './pages/ComingSoon.jsx';
-
-// Pages planned for later versions (they show a "Coming in Version X" card for now)
-const soon = (title, version, about) => <ComingSoon title={title} version={version} about={about} />;
+// Preview pages: real layouts with sample data, so they can be tested before they save anything
+import Leave from './pages/preview/Leave.jsx';
+import RunSheets from './pages/preview/RunSheets.jsx';
+import Fuel from './pages/preview/Fuel.jsx';
+import Payments from './pages/preview/Payments.jsx';
+import NoticeBoard from './pages/preview/NoticeBoard.jsx';
+import TeamChat from './pages/preview/TeamChat.jsx';
 
 export default function App() {
   const { user, loading } = useAuth();
@@ -54,8 +57,8 @@ export default function App() {
         <Route path="/contractor/trucks" element={<Trucks />} />
         <Route path="/contractor/sites" element={<Sites />} />
         <Route path="/contractor/profile" element={<ContractorProfile />} />
-        <Route path="/contractor/payments" element={soon('Payments', 2, 'See what you have paid each driver and what is still owing.')} />
-        <Route path="/contractor/fuel" element={soon('Add fuel', 3, 'Record fuel for your trucks with a photo of the receipt.')} />
+        <Route path="/contractor/payments" element={<Payments />} />
+        <Route path="/contractor/fuel" element={<Fuel />} />
       </Route>
 
       {/* Driver pages: drivers, and contractors who also drive */}
@@ -65,16 +68,16 @@ export default function App() {
         <Route path="/driver/availability" element={<MyAvailability />} />
         <Route path="/driver/profile" element={<MyProfile />} />
         <Route path="/driver/invoice" element={<MyInvoice />} />
-        <Route path="/driver/run-sheets" element={soon('Run sheets', 3, 'Take a photo of each run sheet and send it straight to your contractor.')} />
-        <Route path="/driver/leave" element={soon('Leave', 2, 'Ask for days off and see if they are approved.')} />
-        <Route path="/driver/payments" element={soon('Payments', 2, 'See which invoices have been paid and when.')} />
-        <Route path="/driver/fuel" element={soon('Add fuel', 3, 'Record fuel for your truck with a photo of the receipt.')} />
+        <Route path="/driver/run-sheets" element={<RunSheets />} />
+        <Route path="/driver/leave" element={<Leave />} />
+        <Route path="/driver/payments" element={<Payments />} />
+        <Route path="/driver/fuel" element={<Fuel />} />
       </Route>
 
       {/* Team pages: everyone in a contractor's team */}
       <Route element={<ProtectedRoute roles={['driver', 'contractor']}><Layout /></ProtectedRoute>}>
-        <Route path="/notice-board" element={soon('Notice board', 4, 'Important notices from your contractor, like site rules and holiday hours.')} />
-        <Route path="/team-chat" element={soon('Team chat', 4, 'Message your contractor and the rest of the team.')} />
+        <Route path="/notice-board" element={<NoticeBoard />} />
+        <Route path="/team-chat" element={<TeamChat />} />
       </Route>
 
       {/* Anything else: send people to their own home page */}

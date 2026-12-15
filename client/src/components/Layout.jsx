@@ -5,7 +5,7 @@ import { useAuth } from '../auth/AuthContext.jsx';
 import Avatar from './Avatar.jsx';
 import logo from '../assets/drivora-logo.png';
 
-// The full menu for each role. "soon: true" marks pages planned for a later version.
+// The full menu for each role. "soon: true" marks preview pages (sample data until a later version).
 const DRIVING = [
   { to: '/driver/shifts', label: 'My shifts', badge: 'newShifts' },
   { to: '/driver/hours', label: 'My hours' },
@@ -97,7 +97,7 @@ export default function Layout() {
           : (
             <NavLink key={item.to} to={item.to} end={item.end} onClick={close}>
               {item.label}
-              {item.soon && <span className="soon">Soon</span>}
+              {item.soon && <span className="soon">Preview</span>}
               {item.badge && counts[item.badge] > 0 && <span className="badge" aria-label={`${counts[item.badge]} new`}>{counts[item.badge]} new</span>}
             </NavLink>
           )
