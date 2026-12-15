@@ -166,3 +166,21 @@ a.role-pill { color: #fff; text-decoration: none; }
 .avail-btn:disabled { opacity: .5; cursor: default; }
 .avail-note { grid-column: 1 / -1; }
 @media (max-width: 360px) { .avail-btn { min-width: 0; } }
+
+/* ---------- Added in Part 3: shifts ---------- */
+.edit-btn { font-size: 13px; font-weight: 600; color: var(--blue); text-decoration: none; padding: 4px 8px;
+            border: 1px solid var(--line-2); border-radius: 8px; white-space: nowrap; }
+.edit-btn:hover { border-color: var(--blue); }
+.shift.cancelled { opacity: .7; background: var(--bg); }
+.danger-text { color: var(--red) !important; }
+.btn.danger { background: var(--red); border-color: var(--red); }
+.confirm { gap: 8px; }
+.warn-text { color: #9A3412; font-weight: 600; font-size: 13px; }
+.plan-rows { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 10px; }
+.plan-row { display: grid; gap: 8px; padding: 10px; border-bottom: 1px solid var(--line); align-items: center;
+            grid-template-columns: 1fr 1fr; }
+.plan-row:last-child { border-bottom: 0; }
+.plan-row.off { background: var(--bg); }
+.plan-day { flex-direction: row !important; align-items: center; gap: 8px; }
+.plan-day input { min-height: 0; width: 20px; height: 20px; }
+@media (min-width: 700px) { .plan-row { grid-template-columns: 110px 120px 1fr 140px; } }
