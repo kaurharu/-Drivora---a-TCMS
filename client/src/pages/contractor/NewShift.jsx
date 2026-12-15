@@ -111,7 +111,8 @@ function ShiftForm({ editId }) {
     return (
       <div className="card" style={{ maxWidth: 560 }}>
         <h1>New shift</h1>
-        <p className="muted">You need a site first. <Link to="/contractor/sites">Add a site</Link></p>
+        <p className="muted">You need a site first.</p>
+        <Link to="/contractor/sites" className="btn quick" style={{ alignSelf: 'flex-start' }}>+ Add a site</Link>
       </div>
     );
   }
@@ -122,9 +123,9 @@ function ShiftForm({ editId }) {
     <form className="card" onSubmit={handleSubmit} style={{ maxWidth: 560, gap: 12 }}>
       <div className="row">
         <h1>{editId ? 'Edit shift' : 'New shift'}</h1>
-        <span style={{ display: 'flex', gap: 14 }}>
-          {!editId && <Link to="/contractor/shifts/plan">Plan a week</Link>}
-          <Link to="/contractor/shifts" className="muted">Cancel</Link>
+        <span className="btn-row">
+          {!editId && <Link to="/contractor/shifts/plan" className="ghost quick">Plan a week</Link>}
+          <Link to="/contractor/shifts" className="ghost quick">Cancel</Link>
         </span>
       </div>
 
@@ -133,7 +134,7 @@ function ShiftForm({ editId }) {
           {sites.map(s => <option key={s.site_id} value={s.site_id}>{s.site_name}</option>)}
         </select>
       </label>
-      <p className="muted">New site? <Link to="/contractor/sites">Add it on the Sites page</Link></p>
+      <Link to="/contractor/sites" className="ghost quick" style={{ alignSelf: 'flex-start' }}>+ New site</Link>
 
       <div className="two-col">
         <label>Date *<input type="date" name="shiftDate" required value={form.shiftDate} onChange={update} /></label>

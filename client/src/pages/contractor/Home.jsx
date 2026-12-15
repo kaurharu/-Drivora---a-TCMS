@@ -44,7 +44,7 @@ export default function Home() {
       </div>
 
       <div className="card">
-        <div className="row"><h2>Needs attention</h2><Link to="/contractor/shifts">All shifts</Link></div>
+        <div className="row"><h2>Needs attention</h2><Link to="/contractor/shifts" className="ghost quick">All shifts</Link></div>
         {needsDriver.length === 0 ? <p className="muted">Every upcoming shift this week has its drivers. 👍</p> :
           needsDriver.map(s => (
             <div key={s.shift_id} className="row">

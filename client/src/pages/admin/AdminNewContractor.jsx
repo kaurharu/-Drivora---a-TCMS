@@ -54,7 +54,7 @@ export default function AdminNewContractor() {
     <form className="card" onSubmit={handleSubmit} style={{ maxWidth: 560, gap: 12 }}>
       <div className="row">
         <h1>New contractor</h1>
-        <Link to="/admin/contractors">Cancel</Link>
+        <Link to="/admin/contractors" className="ghost quick">Cancel</Link>
       </div>
 
       <h2>Company</h2>

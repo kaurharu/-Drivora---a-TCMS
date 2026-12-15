@@ -59,7 +59,7 @@ export default function DriverDetail() {
 
   return (
     <>
-      <Link to="/contractor/drivers">‹ All drivers</Link>
+      <Link to="/contractor/drivers" className="ghost quick" style={{ alignSelf: 'flex-start' }}>‹ All drivers</Link>
 
       <div className="row" style={{ justifyContent: 'flex-start', gap: 14 }}>
         <Avatar photo={driver.photo} name={driver.full_name} size={72} />

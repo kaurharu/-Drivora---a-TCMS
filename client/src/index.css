@@ -233,3 +233,27 @@ a.role-pill { color: #fff; text-decoration: none; }
 .avail-pick label { max-width: 240px; }
 .avail-box small { display: block; font-size: 10px; font-weight: 500; }
 .avail-box.picked { outline: 2px solid var(--blue); outline-offset: 1px; }
+
+
+/* ---------- Added in Part 7: feel like an app on phones, buttons, shift cards ---------- */
+/* Stop the whole screen sliding sideways or bouncing like a web page */
+html, body { overscroll-behavior: none; overflow-x: hidden; max-width: 100%; }
+body { -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; }
+.shell, .content, .page { max-width: 100%; overflow-x: clip; }
+.content { min-width: 0; }
+/* iPhone zooms in when you tap a box with text smaller than 16px. 16px stops that zoom. */
+input, select, textarea { font-size: 16px !important; }
+/* Wide things scroll inside their own box instead of pushing the page sideways */
+.invoice, .week { overflow-x: auto; }
+img, svg { max-width: 100%; }
+
+/* Buttons in a row that wrap onto a new line when there's no room */
+.btn-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+a.quick { min-height: 40px; padding: 0 14px; justify-content: center; }
+
+/* Shift cards: the title on the left, icons on the right, and they wrap instead of spilling out */
+.week > * { min-width: 0; }
+.shift { min-width: 0; }
+.shift-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 6px; }
+.shift-head > b { flex: 1 1 110px; min-width: 0; overflow-wrap: anywhere; }
+.shift-head .icon-row { flex-wrap: wrap; justify-content: flex-end; margin-left: auto; }

@@ -49,7 +49,7 @@ export default function AddDriver() {
         <button className="btn" onClick={share}>{copied ? 'Copied ✓' : 'Share login details'}</button>
         <a className="ghost" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', textDecoration: 'none' }}
            href={`mailto:${created.email}?subject=${encodeURIComponent('Your Drivora login')}&body=${encodeURIComponent(created.inviteMessage)}`}>Send by email</a>
-        <Link to="/contractor/drivers">Back to drivers</Link>
+        <Link to="/contractor/drivers" className="ghost quick">Back to drivers</Link>
       </div>
     );
   }
@@ -58,7 +58,7 @@ export default function AddDriver() {
     <form className="card" onSubmit={handleSubmit} style={{ maxWidth: 560, gap: 12 }}>
       <div className="row">
         <h1>Add driver</h1>
-        <Link to="/contractor/drivers">Cancel</Link>
+        <Link to="/contractor/drivers" className="ghost quick">Cancel</Link>
       </div>
       <label>Full name *<input name="fullName" required value={form.fullName} onChange={update} /></label>
       <label>Email (used to sign in) *<input type="email" name="email" required value={form.email} onChange={update} /></label>

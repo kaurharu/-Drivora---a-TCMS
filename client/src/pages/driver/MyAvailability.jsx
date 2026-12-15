@@ -98,7 +98,10 @@ export default function MyAvailability() {
         </select>
       </label>
 
-      <p className="card muted" style={{ fontSize: 14 }}>Need a longer break? Leave requests are coming in Version 2 in the <Link to="/driver/leave">Leave</Link> tab.</p>
+      <div className="card row" style={{ fontSize: 14 }}>
+        <span className="muted">Need a longer break?</span>
+        <Link to="/driver/leave" className="ghost quick">Apply for leave</Link>
+      </div>
 
       {error && <p className="error" role="alert">{error}</p>}
       {message && <p className="chip info" style={{ whiteSpace: 'normal', padding: 10, borderRadius: 10 }} role="status">{message}</p>}

@@ -87,7 +87,14 @@ export default function Profile() {
         <h2>Do you drive too?</h2>
         {profile.own_driver_id ? (
           user?.driverId ? (
-            <p>You're set up as a driver. <Link to="/driver/profile">Your driver profile</Link> · <Link to="/driver/hours">Your hours</Link></p>
+            <>
+              <p>You're set up as a driver.</p>
+              <div className="btn-row">
+                <Link to="/driver/profile" className="ghost quick">My driver profile</Link>
+                <Link to="/driver/hours" className="ghost quick">My hours</Link>
+                <Link to="/driver/shifts" className="ghost quick">My shifts</Link>
+              </div>
+            </>
           ) : (
             <>
               <p>{driveMsg || "You're set up as a driver."} Sign in again to see your driving pages.</p>

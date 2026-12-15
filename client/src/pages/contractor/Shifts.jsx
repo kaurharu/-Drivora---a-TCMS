@@ -164,7 +164,7 @@ export default function Shifts() {
 
               {dayShifts.map(s => (
                 <div key={s.shift_id} className={`shift ${s.shift_status === 'cancelled' ? 'cancelled' : ''}`}>
-                  <div className="row">
+                  <div className="shift-head">
                     <b>{s.start_time} · {s.site_name}</b>
                     <span className="icon-row">
                       <span className={`chip ${STATUS[s.shift_status]}`}>{s.shift_status}</span>

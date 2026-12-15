@@ -63,7 +63,7 @@ export default function PlanWeek() {
   }
 
   if (sites === null) return error ? <p className="error">{error}</p> : <p className="muted">Loading…</p>;
-  if (sites.length === 0) return <div className="card"><h1>Plan a week</h1><p className="muted">You need a site first. <Link to="/contractor/sites">Add a site</Link></p></div>;
+  if (sites.length === 0) return <div className="card"><h1>Plan a week</h1><p className="muted">You need a site first.</p><Link to="/contractor/sites" className="btn quick" style={{ alignSelf: 'flex-start' }}>+ Add a site</Link></div>;
 
   if (result) {
     return (
@@ -90,7 +90,7 @@ export default function PlanWeek() {
     <form className="card" onSubmit={handleSubmit} style={{ maxWidth: 760, gap: 12 }}>
       <div className="row">
         <h1>Plan a week</h1>
-        <Link to="/contractor/shifts" className="muted">Cancel</Link>
+        <Link to="/contractor/shifts" className="ghost quick">Cancel</Link>
       </div>
 
       <div className="two-col">
