@@ -87,6 +87,12 @@ router.put('/availability', async (req, res) => {
   const saved = [];
   const blocked = [];
   for (const day of parsed.data.days) {
+    // Days off from approved leave can only be changed by cancelling the leave
+    const onLeave = await query(
+      'SELECT 1 FROM driver_availability WHERE driver_id = $1 AND available_date = $2 AND leave_id IS NOT NULL',
+      [req.user.driverId, day.date]);
+    if (onLeave.rowCount) { if (day.status !== 'unavailable') blocked.push(day.date); continue; }
+
     if (day.status === null) {
       await query('DELETE FROM driver_availability WHERE driver_id = $1 AND available_date = $2', [req.user.driverId, day.date]);
       continue;
@@ -111,7 +117,7 @@ router.put('/availability', async (req, res) => {
   res.json({
     saved,
     blocked,
-    message: blocked.length ? 'Some days were not changed because you already have a shift. Ask your contractor.' : 'Saved',
+    message: blocked.length ? 'Some days were not changed because you have a shift or approved leave then. Ask your contractor.' : 'Saved',
   });
 });
 
