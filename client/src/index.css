@@ -128,3 +128,28 @@ body:has(.auth-screen:not(.light)) { background: var(--navy); }
 .password-field input { flex: 1; padding-right: 72px; }
 .show-btn { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); min-height: 36px; padding: 0 12px;
             border: 0; border-radius: 8px; background: var(--bg); color: var(--blue); font: inherit; font-weight: 600; font-size: 13px; cursor: pointer; }
+
+            /* ---------- Added in Part 1: iPhone notch, profile photo, menu ---------- */
+/* iPhone: keep the top bar, menu and sign-in screen below the clock and notch */
+.topbar { padding-top: env(safe-area-inset-top); min-height: calc(56px + env(safe-area-inset-top)); }
+.side { padding-top: calc(16px + env(safe-area-inset-top)); padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
+.auth-screen { padding-top: calc(24px + env(safe-area-inset-top)); padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
+.page { padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
+
+.avatar { overflow: hidden; }
+.avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.photo-picker { display: flex; align-items: center; gap: 14px; }
+
+.side-me { display: flex; align-items: center; gap: 10px; padding: 10px; margin-bottom: 8px; border-radius: 12px;
+           background: var(--navy-2); color: #fff; text-decoration: none; min-height: 0 !important; }
+a.side-me:hover { outline: 2px solid var(--blue); }
+.side-name { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.side-role { font-size: 12px; color: #CBD5E1; font-weight: 500; }
+.soon { margin-left: auto; font-size: 10px; font-weight: 700; text-transform: uppercase; color: #CBD5E1;
+        background: var(--navy-2); padding: 2px 8px; border-radius: 999px; }
+.side a.active .soon { background: rgba(255, 255, 255, .2); color: #fff; }
+a.role-pill { color: #fff; text-decoration: none; }
+
+.plain-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.plain-list li { padding: 10px 0; border-bottom: 1px solid var(--line); gap: 10px; }
+.chip.ok { background: #DCFCE7; color: #166534; }

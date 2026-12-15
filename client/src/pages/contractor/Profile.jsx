@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../../api.js';
 import { useAuth } from '../../auth/AuthContext.jsx';
+import PhotoPicker from '../../components/PhotoPicker.jsx';
 
 export default function Profile() {
   const { user, logout } = useAuth();
@@ -55,26 +56,27 @@ export default function Profile() {
   return (
     <>
       <form className="card" onSubmit={handleSubmit} style={{ maxWidth: 640, gap: 12 }}>
-        <h1>Company profile</h1>
+        <h1>My profile</h1>
+        <PhotoPicker name={form.fullName || profile.full_name} />
 
         <h2>Company</h2>
-        <label>Company name *<input name="companyName" required value={form.companyName} onChange={update} /></label>
-        <label>Trading name<input name="tradingName" value={form.tradingName} onChange={update} /></label>
+        <label>Company name *<input name="companyName" required value={form.companyName} onChange={update} placeholder="e.g. Swift Haulage Pty Ltd" /></label>
+        <label>Trading name<input name="tradingName" value={form.tradingName} onChange={update} placeholder="The name customers know you by" /></label>
         <div className="two-col">
-          <label>ABN<input value={profile.abn} disabled /><span className="muted" style={{ fontWeight: 400 }}>Ask the admin to change</span></label>
-          <label>ACN<input name="acn" inputMode="numeric" value={form.acn} onChange={update} /></label>
+          <label>ABN<input value={profile.abn ?? ''} disabled placeholder="11 digit ABN" /><span className="muted" style={{ fontWeight: 400 }}>Ask the admin to change</span></label>
+          <label>ACN<input name="acn" inputMode="numeric" maxLength={11} value={form.acn} onChange={update} placeholder="9 digit ACN" /></label>
         </div>
         <label style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
           <input type="checkbox" name="gstRegistered" checked={form.gstRegistered} onChange={update} style={{ minHeight: 0, width: 20, height: 20 }} />
           Registered for GST
         </label>
-        <label>Business address<input name="businessAddress" value={form.businessAddress} onChange={update} /></label>
+        <label>Business address<input name="businessAddress" value={form.businessAddress} onChange={update} placeholder="Street, suburb, state, postcode" /></label>
 
         <h2>You</h2>
-        <label>Full name *<input name="fullName" required value={form.fullName} onChange={update} /></label>
+        <label>Full name *<input name="fullName" required value={form.fullName} onChange={update} placeholder="First and last name" /></label>
         <div className="two-col">
           <label>Email<input value={profile.email} disabled /></label>
-          <label>Phone<input type="tel" name="phone" value={form.phone} onChange={update} /></label>
+          <label>Phone<input type="tel" name="phone" value={form.phone} onChange={update} placeholder="04XX XXX XXX" /></label>
         </div>
 
         {error && <p className="error" role="alert">{error}</p>}

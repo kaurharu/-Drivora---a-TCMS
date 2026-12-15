@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext.jsx';
 import { homePath } from '../auth/ProtectedRoute.jsx';
+import PasswordInput from '../components/PasswordInput.jsx';
 
 export default function ChangePassword() {
   const { user, loading, changePassword } = useAuth();
@@ -19,7 +20,7 @@ export default function ChangePassword() {
   const rules = [
     { ok: next.length >= 8, text: 'At least 8 characters' },
     { ok: /[A-Za-z]/.test(next) && /[0-9]/.test(next), text: 'At least one letter and one number' },
-    { ok: next.length > 0 && next !== current, text: 'Different from the temporary password' },
+    { ok: next.length > 0 && next !== current, text: 'Different from your current password' },
     { ok: next.length > 0 && next === confirm, text: 'Both new passwords match' },
   ];
   const allOk = rules.every(r => r.ok);
@@ -49,13 +50,16 @@ export default function ChangePassword() {
           </p>
         )}
         <label>{user.mustChangePassword ? 'Temporary password' : 'Current password'}
-          <input type="password" autoComplete="current-password" required value={current} onChange={e => setCurrent(e.target.value)} />
+          <PasswordInput autoComplete="current-password" required value={current} onChange={e => setCurrent(e.target.value)}
+            placeholder={user.mustChangePassword ? 'The password you were given' : 'Your current password'} />
         </label>
         <label>New password
-          <input type="password" autoComplete="new-password" required value={next} onChange={e => setNext(e.target.value)} />
+          <PasswordInput autoComplete="new-password" required value={next} onChange={e => setNext(e.target.value)}
+            placeholder="At least 8 characters" />
         </label>
         <label>Confirm new password
-          <input type="password" autoComplete="new-password" required value={confirm} onChange={e => setConfirm(e.target.value)} />
+          <PasswordInput autoComplete="new-password" required value={confirm} onChange={e => setConfirm(e.target.value)}
+            placeholder="Type it again" />
         </label>
 
         <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13 }}>
@@ -66,6 +70,9 @@ export default function ChangePassword() {
 
         {error && <p className="error" role="alert">{error}</p>}
         <button className="btn" disabled={!allOk || busy}>{busy ? 'Saving…' : 'Save and continue'}</button>
+        {!user.mustChangePassword && (
+          <button type="button" className="ghost" onClick={() => navigate(-1)}>Cancel</button>
+        )}
       </form>
     </div>
   );

@@ -1,25 +1,26 @@
-import cookieParser from 'cookie-parser';
-import cors from 'cors';
-import 'dotenv/config';
 import express from 'express';
+import cors from 'cors';
+import cookieParser from 'cookie-parser';
+import 'dotenv/config';
 import { query } from './db.js';
-import adminRoutes from './routes/admin.js';
 import authRoutes from './routes/auth.js';
+import adminRoutes from './routes/admin.js';
 import contractorRoutes from './routes/contractor.js';
-import driverProfileRoutes from './routes/driver-profile.js';
+import siteRoutes from './routes/sites.js';
+import truckRoutes from './routes/trucks.js';
 import driverRoutes from './routes/drivers.js';
-import meRoutes from './routes/me.js';
 import shiftPlanRoutes from './routes/shift-plans.js';
 import shiftRoutes from './routes/shifts.js';
-import siteRoutes from './routes/sites.js';
-import teamRoutes from './routes/team.js';
+import photoRoutes from './routes/photo.js';
+import meRoutes from './routes/me.js';
+import driverProfileRoutes from './routes/driver-profile.js';
 import timeEntryRoutes from './routes/time-entries.js';
-import truckRoutes from './routes/trucks.js';
+import teamRoutes from './routes/team.js';
 
 const app = express();
 
 app.use(cors({ origin: process.env.CLIENT_ORIGIN, credentials: true }));
-app.use(express.json());
+app.use(express.json({ limit: '400kb' })); // room for a small profile photo
 app.use(cookieParser());
 
 app.get('/api/health', async (req, res) => {
@@ -40,6 +41,7 @@ app.use('/api/trucks', truckRoutes);
 app.use('/api/drivers', driverRoutes);
 app.use('/api/shifts', shiftPlanRoutes);
 app.use('/api/shifts', shiftRoutes);
+app.use('/api/me/photo', photoRoutes);                 // before /api/me: any role can have a photo
 app.use('/api/me/driver-profile', driverProfileRoutes);
 app.use('/api/me', meRoutes);
 app.use('/api/time-entries', timeEntryRoutes);
@@ -47,6 +49,8 @@ app.use('/api/team', teamRoutes);
 
 app.use((err, req, res, next) => {
   console.error(err);
+  // A body that's too big gets a clear message instead of "Something went wrong"
+  if (err.type === 'entity.too.large') return res.status(413).json({ message: 'That file is too large' });
   res.status(500).json({ message: 'Something went wrong' });
 });
 

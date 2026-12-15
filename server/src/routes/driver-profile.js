@@ -36,6 +36,7 @@ router.get('/', async (req, res) => {
 const opt = (max) => z.string().trim().max(max).optional().or(z.literal(''));
 const digits = (n) => z.string().trim().transform(s => s.replace(/\s/g, '')).pipe(z.string().regex(new RegExp(`^[0-9]{${n}}$`))).optional().or(z.literal(''));
 const blank = (v) => (v === '' || v === undefined ? null : v);
+const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 
 const schema = z.object({
   fullName: z.string().trim().min(2).max(100),
@@ -48,7 +49,7 @@ const schema = z.object({
   licenceNumber: opt(20),
   licenceState: z.enum(['QLD', 'NSW', 'VIC', 'SA', 'WA', 'TAS', 'NT', 'ACT']).optional().or(z.literal('')),
   licenceClass: z.enum(['C', 'LR', 'MR', 'HR', 'HC', 'MC']).optional().or(z.literal('')),
-  licenceExpiry: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional().or(z.literal('')),
+  licenceExpiry: isoDate.optional().or(z.literal('')),
   ownCompanyName: opt(150),
   ownCompanyAcn: digits(9),
   ownCompanyAbn: digits(11),
@@ -79,6 +80,51 @@ router.patch('/', async (req, res) => {
     [d.fullName, blank(d.phone), req.user.userId]);
   const { rows } = await query(profileSql, [req.user.driverId]);
   res.json(rows[0]);
+});
+
+// ---------- NEW: inductions ----------
+
+// Days left is worked out in SQL, so "expiring soon" uses Brisbane's date, not the server's
+const inductionSql = `
+  SELECT induction_id, induction_name, completed_on, expires_on,
+         (expires_on - (now() AT TIME ZONE 'Australia/Brisbane')::date) AS days_left
+    FROM driver_inductions`;
+
+// GET /api/me/driver-profile/inductions
+router.get('/inductions', async (req, res) => {
+  const { rows } = await query(`${inductionSql} WHERE driver_id = $1 ORDER BY expires_on NULLS LAST, induction_name`,
+    [req.user.driverId]);
+  res.json(rows);
+});
+
+const inductionSchema = z.object({
+  inductionName: z.string().trim().min(2).max(150),
+  completedOn: isoDate.optional().or(z.literal('')),
+  expiresOn: isoDate.optional().or(z.literal('')),
+}).refine(d => !d.completedOn || !d.expiresOn || d.expiresOn >= d.completedOn, {
+  message: 'Expiry date must be after the completed date',
+  path: ['expiresOn'],
+});
+
+// POST /api/me/driver-profile/inductions
+router.post('/inductions', async (req, res) => {
+  const parsed = inductionSchema.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ message: parsed.error.issues[0].message });
+  const d = parsed.data;
+  const { rows } = await query(
+    `INSERT INTO driver_inductions (driver_id, induction_name, completed_on, expires_on)
+     VALUES ($1, $2, $3, $4) RETURNING induction_id`,
+    [req.user.driverId, d.inductionName, blank(d.completedOn), blank(d.expiresOn)]);
+  const added = await query(`${inductionSql} WHERE induction_id = $1`, [rows[0].induction_id]);
+  res.status(201).json(added.rows[0]);
+});
+
+// DELETE /api/me/driver-profile/inductions/:id
+router.delete('/inductions/:id', async (req, res) => {
+  const result = await query('DELETE FROM driver_inductions WHERE induction_id = $1 AND driver_id = $2',
+    [Number(req.params.id), req.user.driverId]);
+  if (!result.rowCount) return res.status(404).json({ message: 'Induction not found' });
+  res.status(204).end();
 });
 
 export default router;
