@@ -2,6 +2,8 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { api } from '../../api.js';
 import WeekPicker from '../../components/WeekPicker.jsx';
+import ConfirmDialog from '../../components/ConfirmDialog.jsx';
+import { EditIcon, TrashIcon, XIcon } from '../../components/Icons.jsx';
 import { addDays, mondayOf, niceDate, todayISO, weekDays } from '../../utils/dates.js';
 
 const STATUS = { open: 'warn', allocated: 'ok', cancelled: 'off', completed: 'info' };
@@ -14,7 +16,7 @@ export default function Shifts() {
   const [drivers, setDrivers] = useState([]);
   const [trucks, setTrucks] = useState([]);
   const [openId, setOpenId] = useState(null); // which shift has the "allocate" panel open
-  const [confirmId, setConfirmId] = useState(null); // which shift is asking "Remove it?"
+  const [ask, setAsk] = useState(null);       // the "Are you sure?" popup (null = hidden)
   const [pick, setPick] = useState({ driverId: '', truckId: '' });
   const [copy, setCopy] = useState(null);     // the "copy this week" panel: { weeks, withDrivers }
   const [error, setError] = useState('');
@@ -39,8 +41,10 @@ export default function Shifts() {
     api('/trucks?status=active').then(setTrucks).catch(() => {});
   }, []);
 
+  const closeAsk = useCallback(() => setAsk(null), []);
+
   function changeWeek(m) {
-    setMonday(m); setOpenId(null); setConfirmId(null); setCopy(null); setMessage('');
+    setMonday(m); setOpenId(null); setCopy(null); setMessage('');
   }
 
   function replaceShift(updated) {
@@ -81,7 +85,6 @@ export default function Shifts() {
     try {
       await api(`/shifts/${shift.shift_id}`, { method: 'DELETE' });
       setShifts(list => list.filter(s => s.shift_id !== shift.shift_id));
-      setConfirmId(null);
     } catch (err) {
       setError(err.message);
     }
@@ -163,11 +166,25 @@ export default function Shifts() {
                 <div key={s.shift_id} className={`shift ${s.shift_status === 'cancelled' ? 'cancelled' : ''}`}>
                   <div className="row">
                     <b>{s.start_time} · {s.site_name}</b>
-                    <span style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+                    <span className="icon-row">
                       <span className={`chip ${STATUS[s.shift_status]}`}>{s.shift_status}</span>
                       {s.shift_status !== 'cancelled' && (
-                        <Link to={`/contractor/shifts/${s.shift_id}/edit`} className="edit-btn" aria-label={`Edit shift ${niceDate(day)} ${s.start_time}`}>✎ Edit</Link>
+                        <Link to={`/contractor/shifts/${s.shift_id}/edit`} className="icon-btn-sm" title="Edit shift" aria-label={`Edit shift ${niceDate(day)} ${s.start_time}`}><EditIcon /></Link>
                       )}
+                      {s.shift_status !== 'cancelled' && (
+                        <button className="icon-btn-sm red" title="Cancel shift" aria-label={`Cancel shift ${niceDate(day)} ${s.start_time}`}
+                          onClick={() => setAsk({
+                            title: 'Cancel this shift?',
+                            message: `${niceDate(day)} at ${s.start_time}, ${s.site_name}. It stays on the list as "cancelled" and drivers stop seeing it.`,
+                            confirmLabel: 'Yes, cancel it', onConfirm: () => cancelShift(s),
+                          })}><XIcon /></button>
+                      )}
+                      <button className="icon-btn-sm red" title="Delete shift" aria-label={`Delete shift ${niceDate(day)} ${s.start_time}`}
+                        onClick={() => setAsk({
+                          title: 'Delete this shift?',
+                          message: `${niceDate(day)} at ${s.start_time}, ${s.site_name}. It is removed for good, with its drivers.`,
+                          confirmLabel: 'Yes, delete it', onConfirm: () => removeShift(s),
+                        })}><TrashIcon /></button>
                     </span>
                   </div>
                   <p className="muted">
@@ -178,18 +195,17 @@ export default function Shifts() {
                     <div key={d.assignmentId} className="row">
                       <span>{d.driverName}{d.truckRego ? ` · ${d.truckRego}` : ''}</span>
                       {s.shift_status !== 'cancelled' && (
-                        <button className="ghost" style={{ minHeight: 32 }} onClick={() => unallocate(s, d.assignmentId)}>Take off</button>
+                        <button className="icon-btn-sm red" title={`Take ${d.driverName} off this shift`} aria-label={`Take ${d.driverName} off this shift`}
+                          onClick={() => setAsk({
+                            title: `Take ${d.driverName} off this shift?`,
+                            message: `${niceDate(day)} at ${s.start_time}, ${s.site_name}.`,
+                            confirmLabel: 'Yes, take off', onConfirm: () => unallocate(s, d.assignmentId),
+                          })}><XIcon /></button>
                       )}
                     </div>
                   ))}
 
-                  {confirmId === s.shift_id ? (
-                    <div className="row confirm" style={{ justifyContent: 'flex-start', flexWrap: 'wrap' }}>
-                      <span>Remove this shift for good?</span>
-                      <button className="btn danger" onClick={() => removeShift(s)}>Yes, remove</button>
-                      <button className="ghost" onClick={() => setConfirmId(null)}>No</button>
-                    </div>
-                  ) : openId === s.shift_id ? (
+                  {openId === s.shift_id ? (
                     <div className="allocate">
                       <select aria-label="Driver" value={pick.driverId} onChange={e => setPick(p => ({ ...p, driverId: e.target.value }))}>
                         <option value="">Choose driver…</option>
@@ -207,21 +223,17 @@ export default function Shifts() {
                         <button className="ghost" onClick={() => setOpenId(null)}>Close</button>
                       </div>
                     </div>
-                  ) : (
-                    <div className="row" style={{ justifyContent: 'flex-start', flexWrap: 'wrap' }}>
-                      {s.shift_status !== 'cancelled' && s.drivers.length < s.required_drivers && (
-                        <button className="ghost" onClick={() => { setOpenId(s.shift_id); setPick({ driverId: '', truckId: '' }); }}>Allocate driver</button>
-                      )}
-                      {s.shift_status !== 'cancelled' && <button className="ghost" onClick={() => cancelShift(s)}>Cancel shift</button>}
-                      <button className="ghost danger-text" onClick={() => { setConfirmId(s.shift_id); setOpenId(null); }}>Remove</button>
-                    </div>
-                  )}
+                  ) : s.shift_status !== 'cancelled' && s.drivers.length < s.required_drivers ? (
+                    <button className="ghost" style={{ alignSelf: 'flex-start' }} onClick={() => { setOpenId(s.shift_id); setPick({ driverId: '', truckId: '' }); }}>Allocate driver</button>
+                  ) : null}
                 </div>
               ))}
             </section>
           );
         })}
       </div>
+
+      <ConfirmDialog ask={ask} onClose={closeAsk} />
     </>
   );
 }

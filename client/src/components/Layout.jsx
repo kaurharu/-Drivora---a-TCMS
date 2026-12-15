@@ -86,9 +86,10 @@ export default function Layout() {
           <img src={logo} alt="Drivora" className="logo" style={{ width: 140 }} />
           <button className="icon-btn hide-wide" aria-label="Close menu" onClick={close}>✕</button>
         </div>
-        <div className="side-me">
-          <b className="side-name">{user.name}</b>
-          <span className="side-role">{roleLabel(user)}</span>
+        {/* Name on top, role underneath */}
+        <div className="side-user">
+          <b className="side-user-name" title={user.name}>{user.name}</b>
+          <span className="side-user-role">{roleLabel(user)}</span>
         </div>
 
         {menuFor(user).map((item, i) => item.heading
@@ -114,12 +115,13 @@ export default function Layout() {
             <button className="icon-btn hide-wide" aria-label={anyNew ? 'Open menu (new shifts)' : 'Open menu'} onClick={() => setOpen(true)}>
               ☰{anyNew && <span className="dot" />}
             </button>
+          </span>
+          <span className="topbar-title">Drivora</span>
+          <span className="topbar-right">
             {toProfile
               ? <Link to={toProfile} className="topbar-me" aria-label="My profile" title="My profile"><Avatar photo={photo} name={user.name} size={36} /></Link>
               : <Avatar photo={photo} name={user.name} size={36} />}
           </span>
-          <span className="topbar-title">Drivora</span>
-          <span className="topbar-right" />
         </header>
         <main className="page">
           <Outlet context={{ refreshCounts }} />

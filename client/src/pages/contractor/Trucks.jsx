@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { api } from '../../api.js';
 import { niceDate } from '../../utils/dates.js';
+import { EditIcon } from '../../components/Icons.jsx';
 
 const STATUS = {
   active: { label: 'Active', cls: 'ok' },
@@ -45,7 +46,7 @@ function TruckForm({ initial, onSave, onCancel, title }) {
   }
 
   return (
-    <form className="card" onSubmit={submit} style={{ gap: 12 }}>
+    <form className="card" onSubmit={submit} style={{ gap: 12, maxWidth: 720 }}>
       <h2>{title}</h2>
       <div className="two-col">
         <label>Rego *<input name="registrationNumber" required value={form.registrationNumber} onChange={update} placeholder="e.g. 123ABC" /></label>
@@ -81,6 +82,7 @@ export default function Trucks() {
   const [editId, setEditId] = useState(null);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
+  const editing = trucks.find(t => t.truck_id === editId);
 
   useEffect(() => {
     api('/trucks')
@@ -119,22 +121,24 @@ export default function Trucks() {
       </div>
 
       {adding && <TruckForm title="Add a truck" initial={EMPTY} onSave={addTruck} onCancel={() => setAdding(false)} />}
+      {editing && (
+        <TruckForm key={editing.truck_id} title={`Edit ${editing.registration_number}`} initial={toForm(editing)}
+          onSave={(body) => saveTruck(editing.truck_id, body)} onCancel={() => setEditId(null)} />
+      )}
       {error && <p className="error" role="alert">{error}</p>}
 
       {loading ? <p className="muted">Loading…</p> : trucks.length === 0 ? (
         <div className="card"><p className="muted">No trucks yet.</p></div>
       ) : (
         <div className="grid">
-          {trucks.map(t => editId === t.truck_id ? (
-            <TruckForm key={t.truck_id} title={`Edit ${t.registration_number}`} initial={toForm(t)}
-              onSave={(body) => saveTruck(t.truck_id, body)} onCancel={() => setEditId(null)} />
-          ) : (
-            <div className="card" key={t.truck_id} style={{ gap: 6 }}>
+          {trucks.map(t => (
+            <div className={`card ${editId === t.truck_id ? 'editing' : ''}`} key={t.truck_id} style={{ gap: 6 }}>
               <div className="row">
                 <h2 className="rego">{t.registration_number}{t.truck_name ? <span className="muted" style={{ fontFamily: 'inherit' }}> · {t.truck_name}</span> : ''}</h2>
                 <span style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
                   <span className={`chip ${STATUS[t.truck_status]?.cls ?? 'off'}`}>{STATUS[t.truck_status]?.label ?? t.truck_status}</span>
-                  <button className="edit-btn" aria-label={`Edit ${t.registration_number}`} onClick={() => { setEditId(t.truck_id); setAdding(false); }}>✎ Edit</button>
+                  <button className="icon-btn-sm" title="Edit truck" aria-label={`Edit ${t.registration_number}`}
+                    onClick={() => { setEditId(t.truck_id); setAdding(false); window.scrollTo({ top: 0, behavior: 'smooth' }); }}><EditIcon /></button>
                 </span>
               </div>
               <p className="muted">{[t.make, t.model, t.year].filter(Boolean).join(' ') || 'Make and model not added'} · {t.vehicle_type}</p>

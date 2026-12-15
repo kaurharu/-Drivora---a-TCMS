@@ -77,7 +77,7 @@ export default function MyInvoice() {
   }
 
   return (
-    <>
+    <div className="invoice-page">
       <div className="no-print" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
         <h1>Invoice</h1>
         <WeekPicker monday={monday} onChange={setMonday} />
@@ -165,6 +165,6 @@ export default function MyInvoice() {
         <button className="btn" onClick={printInvoice} disabled={lines.length === 0}>Print or save as PDF</button>
       </div>
       <p className="muted no-print">Sending it to {profile.contractor_name} inside Drivora comes in Version 2. For now, save the PDF and email it.</p>
-    </>
+    </div>
   );
 }

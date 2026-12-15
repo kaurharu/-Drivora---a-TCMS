@@ -3,11 +3,13 @@ import { Link } from 'react-router-dom';
 import { api } from '../../api.js';
 import Avatar from '../../components/Avatar.jsx';
 import AvailabilityBoxes from '../../components/AvailabilityBoxes.jsx';
-import { addDays, mondayOf, niceDate, todayISO } from '../../utils/dates.js';
+import WeekPicker from '../../components/WeekPicker.jsx';
+import { addDays, mondayOf, todayISO } from '../../utils/dates.js';
 
 export default function Drivers() {
   const [drivers, setDrivers] = useState([]);
-  const [monday, setMonday] = useState(mondayOf(todayISO()));
+  const [picked, setPicked] = useState(todayISO());          // the date chosen on the calendar
+  const monday = mondayOf(picked);                             // ...and the week it falls in
   const [avail, setAvail] = useState({});   // driverId -> { date: status }
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
@@ -36,11 +38,17 @@ export default function Drivers() {
         <Link to="/contractor/drivers/new" className="btn quick">+ Add driver</Link>
       </div>
 
-      <div className="segmented" role="radiogroup" aria-label="Which week" style={{ maxWidth: 360 }}>
-        <button type="button" role="radio" aria-checked={monday === thisWeek} className={monday === thisWeek ? 'on' : ''} onClick={() => setMonday(thisWeek)}>This week</button>
-        <button type="button" role="radio" aria-checked={monday !== thisWeek} className={monday !== thisWeek ? 'on' : ''} onClick={() => setMonday(addDays(thisWeek, 7))}>Next week</button>
+      <div className="card" style={{ gap: 10 }}>
+        <b>Availability</b>
+        <div className="avail-pick">
+          <label>Show the week of
+            <input type="date" value={picked} onChange={e => e.target.value && setPicked(e.target.value)} />
+          </label>
+          {monday !== thisWeek && <button className="ghost" onClick={() => setPicked(todayISO())}>Back to this week</button>}
+        </div>
+        <WeekPicker monday={monday} onChange={(m) => setPicked(m)} />
+        <p className="muted" style={{ fontSize: 13 }}>Pick any date to see that week. Green = available, grey = off, white = not set yet. The day you picked is outlined.</p>
       </div>
-      <p className="muted" style={{ fontSize: 13 }}>{niceDate(monday)} – {niceDate(addDays(monday, 6))}. Green = available, grey = off, white = not set yet.</p>
       {error && <p className="error" role="alert">{error}</p>}
 
       {loading ? <p className="muted">Loading…</p> : drivers.length === 0 ? (
@@ -59,7 +67,7 @@ export default function Drivers() {
                 </span>
                 <span className={`chip ${d.driver_status === 'active' ? 'ok' : 'off'}`}>{d.driver_status === 'active' ? 'Active' : 'Inactive'}</span>
               </div>
-              <AvailabilityBoxes monday={monday} byDate={avail[d.driver_id]} />
+              <AvailabilityBoxes monday={monday} byDate={avail[d.driver_id]} highlight={picked} />
               <p className="muted" style={{ fontSize: 13 }}>
                 {d.regular_truck_rego ? `Usual truck ${d.regular_truck_rego}` : 'No usual truck'}
                 {d.licence_class ? ` · Licence ${d.licence_class}` : ''}
