@@ -20,11 +20,14 @@ import MyHours from './pages/driver/MyHours.jsx';
 import MyAvailability from './pages/driver/MyAvailability.jsx';
 import MyProfile from './pages/driver/MyProfile.jsx';
 import MyInvoice from './pages/driver/MyInvoice.jsx';
-// Preview pages: real layouts with sample data, so they can be tested before they save anything
-import Leave from './pages/preview/Leave.jsx';
-import RunSheets from './pages/preview/RunSheets.jsx';
-import Fuel from './pages/preview/Fuel.jsx';
-import Payments from './pages/preview/Payments.jsx';
+// Preview pages: real layouts with sample data (Leave now works for real)
+import Leave from './pages/driver/Leave.jsx';
+import LeaveRequests from './pages/contractor/LeaveRequests.jsx';
+import RunSheets from './pages/driver/RunSheets.jsx';
+import TeamRunSheets from './pages/contractor/TeamRunSheets.jsx';
+import Fuel from './pages/Fuel.jsx';
+import Payments from './pages/Payments.jsx';
+import InvoiceView from './pages/InvoiceView.jsx';
 import NoticeBoard from './pages/preview/NoticeBoard.jsx';
 import TeamChat from './pages/preview/TeamChat.jsx';
 
@@ -57,8 +60,10 @@ export default function App() {
         <Route path="/contractor/trucks" element={<Trucks />} />
         <Route path="/contractor/sites" element={<Sites />} />
         <Route path="/contractor/profile" element={<ContractorProfile />} />
+        <Route path="/contractor/leave" element={<LeaveRequests />} />
         <Route path="/contractor/payments" element={<Payments />} />
         <Route path="/contractor/fuel" element={<Fuel />} />
+        <Route path="/contractor/run-sheets" element={<TeamRunSheets />} />
       </Route>
 
       {/* Driver pages: drivers, and contractors who also drive */}
@@ -76,6 +81,7 @@ export default function App() {
 
       {/* Team pages: everyone in a contractor's team */}
       <Route element={<ProtectedRoute roles={['driver', 'contractor']}><Layout /></ProtectedRoute>}>
+        <Route path="/invoices/:id" element={<InvoiceView />} />
         <Route path="/notice-board" element={<NoticeBoard />} />
         <Route path="/team-chat" element={<TeamChat />} />
       </Route>

@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { api } from '../../api.js';
+import ConfirmDialog from '../../components/ConfirmDialog.jsx';
 import WeekPicker from '../../components/WeekPicker.jsx';
 import { addDays, fromISO, hoursText, mondayOf, niceDate, todayISO } from '../../utils/dates.js';
 
@@ -24,8 +26,12 @@ export default function MyInvoice() {
   const [number, setNumber] = useState(saved('invoiceNumber', 'INV-0001'));
   const [template, setTemplate] = useState('standard');
   const [error, setError] = useState('');
+  const [sent, setSent] = useState([]);       // invoices already sent inside Drivora
+  const [ask, setAsk] = useState(null);
+  const [sending, setSending] = useState(false);
 
   useEffect(() => { api('/me/driver-profile').then(setProfile).catch(err => setError(err.message)); }, []);
+  useEffect(() => { api('/invoices/mine').then(setSent).catch(() => {}); }, []);
 
   useEffect(() => {
     api(`/time-entries?from=${monday}&to=${addDays(monday, 6)}`)
@@ -68,6 +74,25 @@ export default function MyInvoice() {
 
   // The invoice number isn't printed on the page: it becomes the PDF's file name,
   // e.g. "INV-0007 Mia Nguyen 7-13 Dec.pdf". The browser uses the page title for that.
+  // Has this week already been sent? Then show that instead of the Send button.
+  const sentThisWeek = sent.find(i => i.week_start === monday);
+
+  async function sendInvoice() {
+    setError(''); setSending(true);
+    try {
+      const created = await api('/invoices', { method: 'POST', body: {
+        invoiceNumber: number, weekStart: monday, hourlyRate: hourly, gstRate, rateIncludesGst: rateHasGst,
+      } });
+      setSent(list => [...list, created]);
+      // Suggest the next number for next time: INV-0007 -> INV-0008
+      setNumber(n => n.replace(/(\d+)(?!.*\d)/, d => String(Number(d) + 1).padStart(d.length, '0')));
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setSending(false);
+    }
+  }
+
   function printInvoice() {
     const oldTitle = document.title;
     const week = `${fromISO(monday).getDate()}-${fromISO(addDays(monday, 6)).toLocaleDateString('en-AU', { day: 'numeric', month: 'short' })}`;
@@ -161,10 +186,23 @@ export default function MyInvoice() {
         <p className="muted" style={{ fontSize: 11 }}>Created with Drivora</p>
       </article>
 
-      <div className="no-print row" style={{ justifyContent: 'flex-start', flexWrap: 'wrap' }}>
-        <button className="btn" onClick={printInvoice} disabled={lines.length === 0}>Print or save as PDF</button>
+      <div className="no-print btn-row">
+        {sentThisWeek ? (
+          <Link to="/driver/payments" className="btn quick">Sent ✓ as {sentThisWeek.invoice_number} · see Payments</Link>
+        ) : (
+          <button className="btn" disabled={lines.length === 0 || missing.length > 0 || sending}
+            onClick={() => setAsk({
+              title: `Send ${number} to ${profile.contractor_name}?`,
+              message: `${hoursText(totalMinutes)} · ${money(total)}${gstRate > 0 ? ' incl. GST' : ''}. You can't change it after it's sent.`,
+              confirmLabel: 'Yes, send it', onConfirm: sendInvoice,
+            })}>
+            {sending ? 'Sending…' : `Send to ${profile.contractor_name}`}
+          </button>
+        )}
+        <button className="ghost" onClick={printInvoice} disabled={lines.length === 0}>Print or save as PDF</button>
       </div>
-      <p className="muted no-print">Sending it to {profile.contractor_name} inside Drivora comes in Version 2. For now, save the PDF and email it.</p>
+      <p className="muted no-print">Sending puts a copy in Payments for you and {profile.contractor_name}. Later changes to your hours don't change a sent invoice.</p>
+      <ConfirmDialog ask={ask} onClose={() => setAsk(null)} />
     </div>
   );
 }

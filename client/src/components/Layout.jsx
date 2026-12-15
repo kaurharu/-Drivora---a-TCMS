@@ -10,11 +10,11 @@ const DRIVING = [
   { to: '/driver/shifts', label: 'My shifts', badge: 'newShifts' },
   { to: '/driver/hours', label: 'My hours' },
   { to: '/driver/availability', label: 'My availability' },
-  { to: '/driver/run-sheets', label: 'Run sheets', soon: true },
-  { to: '/driver/leave', label: 'Leave', soon: true },
+  { to: '/driver/run-sheets', label: 'Run sheets' },
+  { to: '/driver/leave', label: 'Leave' },
   { to: '/driver/invoice', label: 'Invoice' },
-  { to: '/driver/payments', label: 'Payments', soon: true },
-  { to: '/driver/fuel', label: 'Add fuel', soon: true },
+  { to: '/driver/payments', label: 'Payments' },
+  { to: '/driver/fuel', label: 'Add fuel' },
 ];
 const TEAM = [
   { to: '/notice-board', label: 'Notice board', soon: true },
@@ -26,15 +26,17 @@ const CONTRACTOR = [
   { to: '/contractor/drivers', label: 'Drivers' },
   { to: '/contractor/trucks', label: 'Trucks' },
   { to: '/contractor/sites', label: 'Sites' },
-  { to: '/contractor/payments', label: 'Payments', soon: true },
-  { to: '/contractor/fuel', label: 'Add fuel', soon: true },
+  { to: '/contractor/leave', label: 'Leave requests', badge: 'pendingLeave', badgeWord: 'waiting' },
+  { to: '/contractor/payments', label: 'Payments', badge: 'unpaidInvoices', badgeWord: 'unpaid' },
+  { to: '/contractor/run-sheets', label: 'Run sheets' },
+  { to: '/contractor/fuel', label: 'Add fuel' },
 ];
 
 function menuFor(user) {
   if (user.role === 'admin') return [{ to: '/admin/contractors', label: 'Contractors' }];
   if (user.role === 'driver') return [...DRIVING, ...TEAM];
   const items = [...CONTRACTOR, ...TEAM];
-  return user.driverId ? [...items, { heading: 'My driving' }, ...DRIVING.filter(i => !['Payments', 'Add fuel'].includes(i.label))] : items;
+  return user.driverId ? [...items, { heading: 'My driving' }, ...DRIVING.filter(i => !['Payments', 'Add fuel'].includes(i.label)).map(i => i.label === 'Run sheets' ? { ...i, label: 'My run sheets' } : i)] : items;
 }
 
 // The words under the name in the menu
@@ -55,15 +57,19 @@ export default function Layout() {
   const navigate = useNavigate();
   const location = useLocation();
   const [open, setOpen] = useState(false);
-  const [counts, setCounts] = useState({ newShifts: 0 });
+  const [counts, setCounts] = useState({ newShifts: 0, pendingLeave: 0 });
 
-  // New-shift count for the menu badge. Checked again on every page change,
-  // and pages can ask for a refresh (My shifts does, after you've seen them).
+  // Numbers for the menu badges: new shifts (drivers), leave waiting and unpaid invoices (contractors).
+  // Checked again on every page change, and pages can ask for a refresh.
   const driverId = user?.driverId;
+  const isContractor = user?.role === 'contractor';
   const refreshCounts = useCallback(() => {
-    if (!driverId) return;
-    api('/me/notifications').then(setCounts).catch(() => {});
-  }, [driverId]);
+    if (driverId) api('/me/notifications').then(r => setCounts(c => ({ ...c, ...r }))).catch(() => {});
+    if (isContractor) {
+      api('/leave/team/count').then(r => setCounts(c => ({ ...c, ...r }))).catch(() => {});
+      api('/invoices/team/count').then(r => setCounts(c => ({ ...c, ...r }))).catch(() => {});
+    }
+  }, [driverId, isContractor]);
   useEffect(refreshCounts, [refreshCounts, location.pathname]);
 
   async function handleLogout() {
@@ -76,7 +82,7 @@ export default function Layout() {
 
   const toProfile = profilePath(user);
   const close = () => setOpen(false);
-  const anyNew = counts.newShifts > 0;
+  const anyNew = counts.newShifts > 0 || counts.pendingLeave > 0;
 
   return (
     <div className="shell">
@@ -98,7 +104,7 @@ export default function Layout() {
             <NavLink key={item.to} to={item.to} end={item.end} onClick={close}>
               {item.label}
               {item.soon && <span className="soon">Preview</span>}
-              {item.badge && counts[item.badge] > 0 && <span className="badge" aria-label={`${counts[item.badge]} new`}>{counts[item.badge]} new</span>}
+              {item.badge && counts[item.badge] > 0 && <span className="badge">{counts[item.badge]} {item.badgeWord ?? 'new'}</span>}
             </NavLink>
           )
         )}
@@ -112,7 +118,7 @@ export default function Layout() {
       <div className="content">
         <header className="topbar">
           <span className="topbar-left">
-            <button className="icon-btn hide-wide" aria-label={anyNew ? 'Open menu (new shifts)' : 'Open menu'} onClick={() => setOpen(true)}>
+            <button className="icon-btn hide-wide" aria-label={anyNew ? 'Open menu (something new)' : 'Open menu'} onClick={() => setOpen(true)}>
               ☰{anyNew && <span className="dot" />}
             </button>
           </span>

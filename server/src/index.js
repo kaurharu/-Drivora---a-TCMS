@@ -16,6 +16,10 @@ import meRoutes from './routes/me.js';
 import driverProfileRoutes from './routes/driver-profile.js';
 import timeEntryRoutes from './routes/time-entries.js';
 import teamRoutes from './routes/team.js';
+import leaveRoutes from './routes/leave.js';
+import invoiceRoutes from './routes/invoices.js';
+import runSheetRoutes from './routes/run-sheets.js';
+import fuelRoutes from './routes/fuel.js';
 
 const app = express();
 
@@ -46,6 +50,10 @@ app.use('/api/me/driver-profile', driverProfileRoutes);
 app.use('/api/me', meRoutes);
 app.use('/api/time-entries', timeEntryRoutes);
 app.use('/api/team', teamRoutes);
+app.use('/api/leave', leaveRoutes);
+app.use('/api/invoices', invoiceRoutes);
+app.use('/api/run-sheets', runSheetRoutes);
+app.use('/api/fuel', fuelRoutes);
 
 app.use((err, req, res, next) => {
   console.error(err);

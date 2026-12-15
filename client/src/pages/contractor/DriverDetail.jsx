@@ -123,13 +123,14 @@ export default function DriverDetail() {
 
       <div className="detail-grid">
         <div className="card" style={{ gap: 6 }}>
-          <div className="row"><h2>Run sheets</h2><span className="chip info">Coming in Version 3</span></div>
-          <p className="muted">Photos of each day's run sheet will show here, with a "Download week" button.</p>
+          <h2>Run sheets</h2>
+          <p className="muted">Run sheets this driver has sent you (kept 30 days).</p>
+          <Link to={`/contractor/run-sheets?driver=${driver.driver_id}`} className="ghost quick" style={{ alignSelf: 'flex-start' }}>Open run sheets</Link>
         </div>
         <div className="card" style={{ gap: 6 }}>
-          <div className="row"><h2>Invoices and payments</h2><span className="chip info">Coming in Version 2</span></div>
+          <h2>Invoices and payments</h2>
           <p className="muted">Invoices this driver sends you, and what you've paid.</p>
-          <Link to="/contractor/payments" className="ghost quick" style={{ alignSelf: 'flex-start' }}>Open Payments</Link>
+          <Link to={`/contractor/payments?driver=${driver.driver_id}`} className="ghost quick" style={{ alignSelf: 'flex-start' }}>Open Payments</Link>
         </div>
       </div>
 
