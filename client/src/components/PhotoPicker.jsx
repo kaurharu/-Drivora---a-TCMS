@@ -22,8 +22,9 @@ function shrink(file, size = 256) {
   });
 }
 
-// Your own photo with "Change photo" and "Remove" buttons
-export default function PhotoPicker({ name }) {
+// Your own photo (or company logo) with "Change" and "Remove" buttons.
+// kind="logo" changes the words for the contractor's company profile.
+export default function PhotoPicker({ name, kind = 'photo' }) {
   const { photo, setPhoto } = useAuth();
   const fileRef = useRef(null);
   const [busy, setBusy] = useState(false);
@@ -62,12 +63,13 @@ export default function PhotoPicker({ name }) {
       <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           <button type="button" className="ghost" disabled={busy} onClick={() => fileRef.current?.click()}>
-            {busy ? 'Uploading…' : photo ? 'Change photo' : 'Add photo'}
+            {busy ? 'Uploading…' : `${photo ? 'Change' : 'Add'} ${kind}`}
           </button>
           {photo && <button type="button" className="ghost" onClick={handleRemove}>Remove</button>}
         </div>
         <input ref={fileRef} type="file" accept="image/*" hidden onChange={handleFile} />
         {error && <p className="error" role="alert">{error}</p>}
+        {kind === 'logo' && <p className="muted" style={{ fontSize: 12 }}>Your company logo shows at the top of every page.</p>}
       </div>
     </div>
   );

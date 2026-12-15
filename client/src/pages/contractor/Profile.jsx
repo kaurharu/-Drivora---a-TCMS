@@ -57,7 +57,7 @@ export default function Profile() {
     <>
       <form className="card" onSubmit={handleSubmit} style={{ maxWidth: 640, gap: 12 }}>
         <h1>My profile</h1>
-        <PhotoPicker name={form.fullName || profile.full_name} />
+        <PhotoPicker kind="logo" name={form.tradingName || form.companyName || profile.company_name} />
 
         <h2>Company</h2>
         <label>Company name *<input name="companyName" required value={form.companyName} onChange={update} placeholder="e.g. Swift Haulage Pty Ltd" /></label>

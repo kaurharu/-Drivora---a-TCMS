@@ -1,12 +1,13 @@
-import { useState } from 'react';
-import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { useCallback, useEffect, useState } from 'react';
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { api } from '../api.js';
 import { useAuth } from '../auth/AuthContext.jsx';
 import Avatar from './Avatar.jsx';
 import logo from '../assets/drivora-logo.png';
 
 // The full menu for each role. "soon: true" marks pages planned for a later version.
 const DRIVING = [
-  { to: '/driver/shifts', label: 'My shifts' },
+  { to: '/driver/shifts', label: 'My shifts', badge: 'newShifts' },
   { to: '/driver/hours', label: 'My hours' },
   { to: '/driver/availability', label: 'My availability' },
   { to: '/driver/run-sheets', label: 'Run sheets', soon: true },
@@ -36,7 +37,13 @@ function menuFor(user) {
   return user.driverId ? [...items, { heading: 'My driving' }, ...DRIVING.filter(i => !['Payments', 'Add fuel'].includes(i.label))] : items;
 }
 
-// Where the name at the top of the menu takes you
+// The words under the name in the menu
+export function roleLabel(user) {
+  if (user.role === 'contractor') return user.driverId ? 'Contractor / Owner driver' : 'Contractor';
+  return user.role === 'driver' ? 'Driver' : 'Admin';
+}
+
+// Where the photo in the top bar takes you
 export function profilePath(user) {
   if (user?.role === 'contractor') return '/contractor/profile';
   if (user?.role === 'driver') return '/driver/profile';
@@ -46,7 +53,18 @@ export function profilePath(user) {
 export default function Layout() {
   const { user, photo, logout } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const [open, setOpen] = useState(false);
+  const [counts, setCounts] = useState({ newShifts: 0 });
+
+  // New-shift count for the menu badge. Checked again on every page change,
+  // and pages can ask for a refresh (My shifts does, after you've seen them).
+  const driverId = user?.driverId;
+  const refreshCounts = useCallback(() => {
+    if (!driverId) return;
+    api('/me/notifications').then(setCounts).catch(() => {});
+  }, [driverId]);
+  useEffect(refreshCounts, [refreshCounts, location.pathname]);
 
   async function handleLogout() {
     const wasAdmin = user?.role === 'admin';
@@ -56,41 +74,34 @@ export default function Layout() {
 
   if (!user) return null; // signed out: nothing to show (the guard sends you to /login)
 
-  const roleLabel = user.role[0].toUpperCase() + user.role.slice(1);
   const toProfile = profilePath(user);
   const close = () => setOpen(false);
-
-  const me = (
-    <>
-      <Avatar photo={photo} name={user.name} size={44} />
-      <span style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
-        <b className="side-name">{user.name}</b>
-        <span className="side-role">{roleLabel}{toProfile ? ' · View profile' : ''}</span>
-      </span>
-    </>
-  );
+  const anyNew = counts.newShifts > 0;
 
   return (
     <div className="shell">
       {/* Side menu: a drawer on phones, always visible on laptops (see .shell in index.css) */}
       <nav className={`side ${open ? 'open' : ''}`} aria-label="Main menu">
-        <div className="row" style={{ padding: '0 6px 8px' }}>
+        <div className="row" style={{ padding: '0 6px' }}>
           <img src={logo} alt="Drivora" className="logo" style={{ width: 140 }} />
           <button className="icon-btn hide-wide" aria-label="Close menu" onClick={close}>✕</button>
         </div>
-        {toProfile
-          ? <Link to={toProfile} className="side-me" onClick={close}>{me}</Link>
-          : <div className="side-me">{me}</div>}
+        <div className="side-me">
+          <b className="side-name">{user.name}</b>
+          <span className="side-role">{roleLabel(user)}</span>
+        </div>
 
         {menuFor(user).map((item, i) => item.heading
           ? <p key={i} className="side-heading">{item.heading}</p>
           : (
             <NavLink key={item.to} to={item.to} end={item.end} onClick={close}>
-              {item.label}{item.soon && <span className="soon">Soon</span>}
+              {item.label}
+              {item.soon && <span className="soon">Soon</span>}
+              {item.badge && counts[item.badge] > 0 && <span className="badge" aria-label={`${counts[item.badge]} new`}>{counts[item.badge]} new</span>}
             </NavLink>
           )
         )}
-        <div style={{ flex: 1, minHeight: 12 }} />
+        <div className="side-spacer" />
         <NavLink to="/change-password" onClick={close}>Change password</NavLink>
         <button className="side-logout" onClick={handleLogout}>Sign out</button>
         <p style={{ color: '#94A3B8', fontSize: 11, padding: '8px 14px 0' }}>Designed by Harinder Kaur</p>
@@ -99,14 +110,19 @@ export default function Layout() {
 
       <div className="content">
         <header className="topbar">
-          <button className="icon-btn hide-wide" aria-label="Open menu" onClick={() => setOpen(true)}>☰</button>
-          <span>Drivora</span>
-          {toProfile
-            ? <Link to={toProfile} className="role-pill" aria-label="My profile">{roleLabel}</Link>
-            : <span className="role-pill">{roleLabel}</span>}
+          <span className="topbar-left">
+            <button className="icon-btn hide-wide" aria-label={anyNew ? 'Open menu (new shifts)' : 'Open menu'} onClick={() => setOpen(true)}>
+              ☰{anyNew && <span className="dot" />}
+            </button>
+            {toProfile
+              ? <Link to={toProfile} className="topbar-me" aria-label="My profile" title="My profile"><Avatar photo={photo} name={user.name} size={36} /></Link>
+              : <Avatar photo={photo} name={user.name} size={36} />}
+          </span>
+          <span className="topbar-title">Drivora</span>
+          <span className="topbar-right" />
         </header>
         <main className="page">
-          <Outlet />
+          <Outlet context={{ refreshCounts }} />
         </main>
       </div>
     </div>

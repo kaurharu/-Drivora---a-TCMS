@@ -4,7 +4,7 @@ import WeekPicker from '../../components/WeekPicker.jsx';
 import { addDays, fromISO, hoursText, mondayOf, niceDate, todayISO } from '../../utils/dates.js';
 
 // The browser remembers your rate, GST and last invoice number on this device,
-// so you don't have to type them every week. (Saved invoices come in Version 2.)
+// so you don't have to type them every week. Change the number yourself for each new invoice. (Saved invoices come in Version 2.)
 const saved = (key, fallback) => localStorage.getItem(`drivora.${key}`) ?? fallback;
 const remember = (key, value) => localStorage.setItem(`drivora.${key}`, value);
 
@@ -20,6 +20,7 @@ export default function MyInvoice() {
   const [entries, setEntries] = useState([]);
   const [rate, setRate] = useState(saved('rate', ''));
   const [gst, setGst] = useState(saved('gst', '10'));
+  const [rateHasGst, setRateHasGst] = useState(saved('rateHasGst', 'no') === 'yes'); // is GST already inside the rate?
   const [number, setNumber] = useState(saved('invoiceNumber', 'INV-0001'));
   const [template, setTemplate] = useState('standard');
   const [error, setError] = useState('');
@@ -35,6 +36,7 @@ export default function MyInvoice() {
   useEffect(() => remember('rate', rate), [rate]);
   useEffect(() => remember('gst', gst), [gst]);
   useEffect(() => remember('invoiceNumber', number), [number]);
+  useEffect(() => remember('rateHasGst', rateHasGst ? 'yes' : 'no'), [rateHasGst]);
 
   if (!profile) return error ? <p className="error">{error}</p> : <p className="muted">Loading…</p>;
 
@@ -43,9 +45,16 @@ export default function MyInvoice() {
   const gstRate = Math.min(Math.max(Number(gst) || 0, 0), 100);
   const lines = entries.map(e => ({ ...e, amount: Math.round((e.minutes / 60) * hourly * 100) / 100 }));
   const totalMinutes = lines.reduce((s, l) => s + l.minutes, 0);
-  const subtotal = lines.reduce((s, l) => s + l.amount, 0);
-  const gstAmount = Math.round(subtotal * gstRate) / 100;
-  const total = subtotal + gstAmount;
+  const lineTotal = lines.reduce((s, l) => s + l.amount, 0);
+  // Two ways to charge GST:
+  //  - Rate EXCLUDES GST: $50/h -> add 10% on top.        Total = lines + GST
+  //  - Rate INCLUDES GST: $55/h -> GST is already inside.  GST = total x 10/110
+  const included = rateHasGst && gstRate > 0;
+  const gstAmount = included
+    ? Math.round(lineTotal * gstRate / (100 + gstRate) * 100) / 100
+    : Math.round(lineTotal * gstRate) / 100;
+  const total = included ? lineTotal : lineTotal + gstAmount;
+  const subtotal = total - gstAmount;  // the amount before GST
 
   // ---- Who it's from: the driver, or their own company if they ticked that box ----
   const useCompany = profile.use_company_on_invoice && profile.own_company_name;
@@ -54,7 +63,7 @@ export default function MyInvoice() {
     : { name: profile.full_name, abn: profile.abn, acn: null, extra: profile.home_address };
 
   const missing = [];
-  if (!from.abn) missing.push('your ABN (add it on My driver profile)');
+  if (!from.abn) missing.push('your ABN (tap your name in the menu to open your profile)');
   if (!hourly) missing.push('your hourly rate');
 
   // The invoice number isn't printed on the page: it becomes the PDF's file name,
@@ -67,11 +76,6 @@ export default function MyInvoice() {
     document.title = oldTitle;
   }
 
-  // After printing, suggest the next number: INV-0007 -> INV-0008
-  function nextNumber() {
-    setNumber(n => n.replace(/(\d+)(?!.*\d)/, d => String(Number(d) + 1).padStart(d.length, '0')));
-  }
-
   return (
     <>
       <div className="no-print" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
@@ -79,16 +83,27 @@ export default function MyInvoice() {
         <WeekPicker monday={monday} onChange={setMonday} />
         <div className="card" style={{ gap: 12 }}>
           <div className="two-col">
-            <label>Invoice number (used as the PDF file name)<input value={number} onChange={e => setNumber(e.target.value)} /></label>
+            <label>Invoice number (used as the PDF file name)<input value={number} onChange={e => setNumber(e.target.value)} placeholder="e.g. INV-0001" /></label>
             <label>Template
               <select value={template} onChange={e => setTemplate(e.target.value)}>
                 <option value="standard">Standard (more templates later)</option>
               </select>
             </label>
-            <label>Hourly rate ($)<input type="number" min="0" step="0.01" inputMode="decimal" value={rate} onChange={e => setRate(e.target.value)} /></label>
-            <label>GST %<input type="number" min="0" max="100" value={gst} onChange={e => setGst(e.target.value)} /></label>
+            <label>Hourly rate ($)<input type="number" min="0" step="0.01" inputMode="decimal" value={rate} onChange={e => setRate(e.target.value)} placeholder="e.g. 45.00" /></label>
+            <label>GST %<input type="number" min="0" max="100" value={gst} onChange={e => setGst(e.target.value)} placeholder="10" /></label>
           </div>
-          <p className="muted">Set GST to 0 if you are not registered for GST.</p>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+            <b style={{ fontSize: 14 }}>My hourly rate is</b>
+            <div className="segmented" role="radiogroup" aria-label="Is GST included in your rate?">
+              <button type="button" role="radio" aria-checked={!rateHasGst} className={!rateHasGst ? 'on' : ''} onClick={() => setRateHasGst(false)}>Excluding GST</button>
+              <button type="button" role="radio" aria-checked={rateHasGst} className={rateHasGst ? 'on' : ''} onClick={() => setRateHasGst(true)}>Including GST</button>
+            </div>
+          </div>
+          <p className="muted">{gstRate === 0
+            ? 'GST is 0, so this is a plain invoice. Use 0 if you are not registered for GST.'
+            : rateHasGst
+              ? `GST is already inside your rate. The invoice shows how much of the total is GST.`
+              : `${gstRate}% GST is added on top of your rate.`}</p>
         </div>
         {missing.length > 0 && <p className="chip warn" style={{ whiteSpace: 'normal', padding: 10, borderRadius: 10 }}>Before you send this, add {missing.join(' and ')}.</p>}
         {error && <p className="error" role="alert">{error}</p>}
@@ -121,7 +136,7 @@ export default function MyInvoice() {
 
         <table className="invoice-table">
           <thead>
-            <tr><th>Date</th><th>Times</th><th className="num">Hours</th><th className="num">Rate</th><th className="num">Amount</th></tr>
+            <tr><th>Date</th><th>Times</th><th className="num">Hours</th><th className="num">Rate{included ? ' (incl. GST)' : ''}</th><th className="num">Amount{included ? ' (incl. GST)' : ''}</th></tr>
           </thead>
           <tbody>
             {lines.length === 0 ? (
@@ -137,8 +152,8 @@ export default function MyInvoice() {
             ))}
           </tbody>
           <tfoot>
-            <tr><td colSpan={4}>Subtotal ({hoursText(totalMinutes)})</td><td className="num">{money(subtotal)}</td></tr>
-            <tr><td colSpan={4}>GST ({gstRate}%)</td><td className="num">{money(gstAmount)}</td></tr>
+            <tr><td colSpan={4}>{gstRate > 0 ? 'Amount before GST' : 'Subtotal'} ({hoursText(totalMinutes)})</td><td className="num">{money(subtotal)}</td></tr>
+            {gstRate > 0 && <tr><td colSpan={4}>GST ({gstRate}%){included ? ', included in the rate' : ''}</td><td className="num">{money(gstAmount)}</td></tr>}
             <tr className="grand"><td colSpan={4}>Total {gstRate > 0 ? '(incl. GST)' : ''}</td><td className="num">{money(total)}</td></tr>
           </tfoot>
         </table>
@@ -148,7 +163,6 @@ export default function MyInvoice() {
 
       <div className="no-print row" style={{ justifyContent: 'flex-start', flexWrap: 'wrap' }}>
         <button className="btn" onClick={printInvoice} disabled={lines.length === 0}>Print or save as PDF</button>
-        <button className="ghost" onClick={nextNumber}>Next invoice number</button>
       </div>
       <p className="muted no-print">Sending it to {profile.contractor_name} inside Drivora comes in Version 2. For now, save the PDF and email it.</p>
     </>
