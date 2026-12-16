@@ -304,3 +304,16 @@ a.quick { min-height: 40px; padding: 0 14px; justify-content: center; }
 .notice-comments .kv { font-size: 14px; align-items: flex-start; }
 .link-btn { border: 0; background: none; padding: 0; min-height: 0; color: var(--muted, #64748b); font-size: 12px; cursor: pointer; }
 .link-btn:hover { color: var(--red); text-decoration: underline; }
+
+
+
+/* ---------- Added in Part 12: smaller My hours rows with a green tick ---------- */
+.hours-row { display: flex !important; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 0; }
+.hours-row > b { flex: 1 0 100%; font-size: 14px; }
+.card .hours-row input[type=time] { width: 104px; min-height: 36px; padding: 4px 6px; font-size: 16px; }
+.hours-row .hours-total { min-width: 56px; font-size: 14px; }
+.hours-none { font-size: 14px; }
+.icon-btn-sm.green { color: #15803D; border-color: #86EFAC; }
+.icon-btn-sm.green:disabled { color: #94A3B8; border-color: var(--line-2); cursor: default; background: #fff; }
+.saved-tick { width: 32px; height: 32px; display: inline-grid; place-items: center; border-radius: 8px; background: #DCFCE7; color: #15803D; }
+@media (min-width: 700px) { .hours-row > b { flex: 0 0 140px; } }

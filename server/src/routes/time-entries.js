@@ -15,7 +15,6 @@ const TZ = 'Australia/Brisbane';
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 const hhmm = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
 
-// Minutes worked; if the finish is "earlier" than the start, the shift went past midnight
 export const minutesSql = `
   CASE WHEN e.end_time IS NULL THEN NULL
        ELSE (EXTRACT(EPOCH FROM (e.end_time - e.start_time)) / 60)::int
@@ -28,7 +27,20 @@ const entrySql = `
          ${minutesSql} AS minutes
     FROM time_entries e`;
 
-// GET /api/time-entries?from=2026-12-14&to=2026-12-20
+// The driver's shift on a day (null if none). Hours can only be recorded on a shift day.
+async function shiftOn(driverId, date) {
+  const { rows } = await query(
+    `SELECT s.shift_id FROM shift_assignments a JOIN shifts s ON s.shift_id = a.shift_id
+      WHERE a.driver_id = $1 AND a.assignment_status = 'active'
+        AND s.shift_status <> 'cancelled' AND s.shift_date = $2::date
+      ORDER BY s.start_time LIMIT 1`,
+    [driverId, date]);
+  return rows[0]?.shift_id ?? null;
+}
+
+const TODAY = `(now() AT TIME ZONE '${TZ}')::date`;
+const NO_SHIFT = "You don't have a shift on that day, so there are no hours to record";
+
 router.get('/', async (req, res) => {
   const from = isoDate.safeParse(req.query.from);
   const to = isoDate.safeParse(req.query.to);
@@ -38,11 +50,18 @@ router.get('/', async (req, res) => {
     `${entrySql} WHERE e.driver_id = $1 AND e.work_date BETWEEN $2 AND $3 ORDER BY e.work_date`,
     [req.user.driverId, from.data, to.data]);
   const totalMinutes = rows.reduce((sum, r) => sum + (r.minutes ?? 0), 0);
-  res.json({ entries: rows, totalMinutes });
+  // The days in this range when the driver has a shift (only those can have hours)
+  const shifts = await query(
+    `SELECT DISTINCT s.shift_date FROM shift_assignments a JOIN shifts s ON s.shift_id = a.shift_id
+      WHERE a.driver_id = $1 AND a.assignment_status = 'active' AND s.shift_status <> 'cancelled'
+        AND s.shift_date BETWEEN $2 AND $3`,
+    [req.user.driverId, from.data, to.data]);
+  res.json({ entries: rows, totalMinutes, shiftDays: shifts.rows.map(r => r.shift_date) });
 });
 
-// POST /api/time-entries/start   - "Start" button: today, right now (Brisbane time)
 router.post('/start', async (req, res) => {
+  const today = (await query(`SELECT ${TODAY} AS d`)).rows[0].d;
+  if (!(await shiftOn(req.user.driverId, today))) return res.status(400).json({ message: "You don't have a shift today, so there are no hours to record" });
   try {
     const { rows } = await query(
       `INSERT INTO time_entries (driver_id, work_date, start_time, shift_id)
@@ -62,7 +81,6 @@ router.post('/start', async (req, res) => {
   }
 });
 
-// POST /api/time-entries/:id/finish   - "Finish" button: right now (Brisbane time)
 router.post('/:id/finish', async (req, res) => {
   const { rows } = await query(
     `UPDATE time_entries SET end_time = date_trunc('minute', (now() AT TIME ZONE '${TZ}'))::time, updated_at = now()
@@ -79,25 +97,25 @@ const editSchema = z.object({
   endTime: hhmm.nullable().optional(),
 });
 
-// PUT /api/time-entries/2026-12-15   - type in or fix a day's times
 router.put('/:date', async (req, res) => {
   const date = isoDate.safeParse(req.params.date);
   const parsed = editSchema.safeParse(req.body);
   if (!date.success || !parsed.success) return res.status(400).json({ message: 'Use times like 06:00' });
   const { startTime, endTime } = parsed.data;
 
-  // No future days: you can't log hours you haven't worked yet
   const future = await query(`SELECT $1::date > (now() AT TIME ZONE '${TZ}')::date AS is_future`, [date.data]);
   if (future.rows[0].is_future) return res.status(400).json({ message: "You can't enter hours for a future day" });
 
+  const shiftId = await shiftOn(req.user.driverId, date.data);
   const old = await query(
     `SELECT time_entry_id, start_time, end_time FROM time_entries WHERE driver_id = $1 AND work_date = $2`,
     [req.user.driverId, date.data]);
 
   let id;
+  // A day that already has hours can still be corrected, even if its shift was removed later
+  if (!old.rows[0] && !shiftId) return res.status(400).json({ message: NO_SHIFT });
   if (old.rows[0]) {
     id = old.rows[0].time_entry_id;
-    // Keep the old times before changing them (the audit trail)
     await query(
       `INSERT INTO time_entry_changes (time_entry_id, old_start_time, old_end_time, changed_by)
        VALUES ($1, $2, $3, $4)`,
@@ -108,9 +126,9 @@ router.put('/:date', async (req, res) => {
       [startTime, endTime ?? null, id]);
   } else {
     const ins = await query(
-      `INSERT INTO time_entries (driver_id, work_date, start_time, end_time, is_edited)
-       VALUES ($1, $2, $3, $4, true) RETURNING time_entry_id`,
-      [req.user.driverId, date.data, startTime, endTime ?? null]);
+      `INSERT INTO time_entries (driver_id, work_date, start_time, end_time, is_edited, shift_id)
+       VALUES ($1, $2, $3, $4, true, $5) RETURNING time_entry_id`,
+      [req.user.driverId, date.data, startTime, endTime ?? null, shiftId]);
     id = ins.rows[0].time_entry_id;
   }
   const entry = await query(`${entrySql} WHERE e.time_entry_id = $1`, [id]);

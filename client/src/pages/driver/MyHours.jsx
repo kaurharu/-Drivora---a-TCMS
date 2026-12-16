@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api } from '../../api.js';
 import WeekPicker from '../../components/WeekPicker.jsx';
+import { CheckIcon } from '../../components/Icons.jsx';
 import { addDays, hoursText, mondayOf, niceDate, todayISO, weekDays } from '../../utils/dates.js';
 
 // Same rule as the server: finish earlier than start means it went past midnight
@@ -17,6 +18,8 @@ export default function MyHours() {
   const today = todayISO();
   const [monday, setMonday] = useState(mondayOf(today));
   const [entries, setEntries] = useState({});   // { "2026-12-14": { start, end, id, edited } }
+  const [shiftDays, setShiftDays] = useState(new Set()); // days you have a shift (only those can have hours)
+  const [changed, setChanged] = useState(new Set());     // days edited but not saved yet
   const [error, setError] = useState('');
   const [savedDay, setSavedDay] = useState('');
 
@@ -28,6 +31,8 @@ export default function MyHours() {
           byDay[e.work_date] = { id: e.time_entry_id, start: e.start_time ?? '', end: e.end_time ?? '', edited: e.is_edited };
         }
         setEntries(byDay);
+        setShiftDays(new Set(r.shiftDays ?? []));
+        setChanged(new Set());
       })
       .catch(err => setError(err.message));
   }, [monday]);
@@ -37,6 +42,7 @@ export default function MyHours() {
   // Typing in a box only changes the screen (and the live total) until you press Save
   function edit(day, field, value) {
     setSavedDay('');
+    setChanged(c => new Set(c).add(day));
     setEntries(all => ({ ...all, [day]: { ...(all[day] ?? { start: '', end: '' }), [field]: value } }));
   }
 
@@ -74,7 +80,9 @@ export default function MyHours() {
       {thisWeek && (
         <div className="card" style={{ borderColor: 'var(--blue)' }}>
           <h2>Today · {niceDate(today)}</h2>
-          {!todayEntry?.id && <button className="btn big-btn" onClick={start}>Start my day</button>}
+          {!todayEntry?.id && (shiftDays.has(today)
+            ? <button className="btn big-btn" onClick={start}>Start my day</button>
+            : <p className="muted">No shift today, so there are no hours to record.</p>)}
           {todayEntry?.id && !todayEntry.end && (
             <>
               <p>Started at <b>{todayEntry.start}</b></p>
@@ -95,21 +103,31 @@ export default function MyHours() {
           const e = entries[day] ?? { start: '', end: '' };
           const future = day > today;
           const mins = minutesBetween(e.start, e.end);
+          // Hours only on a shift day (or a day that already has hours, so it can be corrected)
+          const canEnter = !future && (shiftDays.has(day) || Boolean(e.id));
           return (
             <div key={day} className="hours-row">
               <b>{niceDate(day)}{e.edited && <span className="chip warn" style={{ marginLeft: 6 }}>Edited</span>}</b>
-              <label>Start<input type="time" disabled={future} value={e.start} onChange={ev => edit(day, 'start', ev.target.value)} /></label>
-              <label>Finish<input type="time" disabled={future} value={e.end} onChange={ev => edit(day, 'end', ev.target.value)} /></label>
-              <span className="hours-total">{mins != null ? hoursText(mins) : '—'}</span>
-              {!future && (
-                <button className="ghost" onClick={() => saveDay(day)}>{savedDay === day ? 'Saved ✓' : 'Save'}</button>
+              {canEnter ? (
+                <>
+                  <input type="time" aria-label={`Start on ${niceDate(day)}`} value={e.start} onChange={ev => edit(day, 'start', ev.target.value)} />
+                  <span className="muted" aria-hidden="true">–</span>
+                  <input type="time" aria-label={`Finish on ${niceDate(day)}`} value={e.end} onChange={ev => edit(day, 'end', ev.target.value)} />
+                  <span className="hours-total">{mins != null ? hoursText(mins) : '—'}</span>
+                  {savedDay === day && !changed.has(day)
+                    ? <span className="saved-tick" role="status" aria-label="Saved"><CheckIcon /></span>
+                    : <button className="icon-btn-sm green" title="Save this day" aria-label={`Save ${niceDate(day)}`}
+                        disabled={!changed.has(day)} onClick={() => saveDay(day)}><CheckIcon /></button>}
+                </>
+              ) : (
+                <span className="muted hours-none">{future ? (shiftDays.has(day) ? 'Shift booked' : '—') : 'No shift'}</span>
               )}
             </div>
           );
         })}
         <div className="row"><b>Week total</b><b style={{ fontSize: 18 }}>{hoursText(total)}</b></div>
       </div>
-      <p className="muted">Finish earlier than start (for example 18:00 to 02:00) counts as past midnight.</p>
+      <p className="muted">You can record hours on days you have a shift. Tap the green tick to save a day. Finish earlier than start (for example 18:00 to 02:00) counts as past midnight.</p>
     </>
   );
 }
