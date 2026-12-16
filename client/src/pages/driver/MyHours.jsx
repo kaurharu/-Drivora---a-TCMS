@@ -49,6 +49,12 @@ export default function MyHours() {
   async function saveDay(day) {
     const e = entries[day];
     if (!e?.start) return setError('Enter a start time first');
+    // Times can't be in the future (the server checks this too)
+    if (day === today) {
+      const now = new Date().toTimeString().slice(0, 5);          // "19:00"
+      if (e.start > now) return setError("The start time can't be later than now");
+      if (e.end && (e.end > now || e.end < e.start)) return setError("The finish time can't be later than now");
+    }
     setError('');
     try {
       await api(`/time-entries/${day}`, { method: 'PUT', body: { startTime: e.start, endTime: e.end || null } });
@@ -70,6 +76,7 @@ export default function MyHours() {
   }
 
   const todayEntry = entries[today];
+  const nowTime = new Date().toTimeString().slice(0, 5);
   const thisWeek = monday === mondayOf(today);
   const total = Object.values(entries).reduce((sum, e) => sum + (minutesBetween(e.start, e.end) ?? 0), 0);
 
@@ -110,9 +117,9 @@ export default function MyHours() {
               <b>{niceDate(day)}{e.edited && <span className="chip warn" style={{ marginLeft: 6 }}>Edited</span>}</b>
               {canEnter ? (
                 <>
-                  <input type="time" aria-label={`Start on ${niceDate(day)}`} value={e.start} onChange={ev => edit(day, 'start', ev.target.value)} />
+                  <input type="time" aria-label={`Start on ${niceDate(day)}`} max={day === today ? nowTime : undefined} value={e.start} onChange={ev => edit(day, 'start', ev.target.value)} />
                   <span className="muted" aria-hidden="true">–</span>
-                  <input type="time" aria-label={`Finish on ${niceDate(day)}`} value={e.end} onChange={ev => edit(day, 'end', ev.target.value)} />
+                  <input type="time" aria-label={`Finish on ${niceDate(day)}`} max={day === today ? nowTime : undefined} value={e.end} onChange={ev => edit(day, 'end', ev.target.value)} />
                   <span className="hours-total">{mins != null ? hoursText(mins) : '—'}</span>
                   {savedDay === day && !changed.has(day)
                     ? <span className="saved-tick" role="status" aria-label="Saved"><CheckIcon /></span>
@@ -127,7 +134,7 @@ export default function MyHours() {
         })}
         <div className="row"><b>Week total</b><b style={{ fontSize: 18 }}>{hoursText(total)}</b></div>
       </div>
-      <p className="muted">You can record hours on days you have a shift. Tap the green tick to save a day. Finish earlier than start (for example 18:00 to 02:00) counts as past midnight.</p>
+      <p className="muted">You can record hours on days you have a shift, and never later than the time now. Tap the green tick to save a day. Finish earlier than start (for example 18:00 to 02:00) counts as past midnight.</p>
     </>
   );
 }

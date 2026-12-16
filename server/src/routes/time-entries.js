@@ -106,6 +106,16 @@ router.put('/:date', async (req, res) => {
   const future = await query(`SELECT $1::date > (now() AT TIME ZONE '${TZ}')::date AS is_future`, [date.data]);
   if (future.rows[0].is_future) return res.status(400).json({ message: "You can't enter hours for a future day" });
 
+  // No times in the future: the start, and the finish (the next day if it went past midnight),
+  // must already have happened in Brisbane time
+  const when = await query(
+    `SELECT ($1::date + $2::time) > now_local AS start_future,
+            ($1::date + $3::time + CASE WHEN $3::time < $2::time THEN interval '1 day' ELSE interval '0' END) > now_local AS end_future
+       FROM (SELECT (now() AT TIME ZONE '${TZ}') AS now_local) n`,
+    [date.data, startTime, endTime ?? startTime]);
+  if (when.rows[0].start_future) return res.status(400).json({ message: "The start time can't be later than now" });
+  if (endTime && when.rows[0].end_future) return res.status(400).json({ message: "The finish time can't be later than now" });
+
   const shiftId = await shiftOn(req.user.driverId, date.data);
   const old = await query(
     `SELECT time_entry_id, start_time, end_time FROM time_entries WHERE driver_id = $1 AND work_date = $2`,
