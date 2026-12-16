@@ -317,3 +317,21 @@ a.quick { min-height: 40px; padding: 0 14px; justify-content: center; }
 .icon-btn-sm.green:disabled { color: #94A3B8; border-color: var(--line-2); cursor: default; background: #fff; }
 .saved-tick { width: 32px; height: 32px; display: inline-grid; place-items: center; border-radius: 8px; background: #DCFCE7; color: #15803D; }
 @media (min-width: 700px) { .hours-row > b { flex: 0 0 140px; } }
+
+
+/* ---------- Added in Part 12d: phone layout for My hours ----------
+   Phone:    [start] – [finish] [tick]
+             8h 30m
+   Computer: Tue, 15 Dec   [start] – [finish] [tick] 8h 30m              */
+.hours-row { display: grid !important; grid-template-columns: minmax(0, 1fr) 10px minmax(0, 1fr) 36px; gap: 6px; align-items: center; }
+.hours-row > b, .hours-row > .hours-none { grid-column: 1 / -1; }
+.hours-row > .hours-total { grid-column: 1 / -1; text-align: left; font-size: 13px; color: var(--muted); }
+.card .hours-row input[type=time] { width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box;
+  -webkit-appearance: none; appearance: none; text-align: center; padding: 4px 2px; font-size: 16px; }
+.hours-row input[type=time]::-webkit-date-and-time-value { text-align: center; }
+@media (min-width: 700px) {
+  .hours-row { grid-template-columns: 140px 130px 10px 130px 36px 70px; justify-content: start; }
+  .hours-row > b { grid-column: auto; }
+  .hours-row > .hours-none { grid-column: 2 / -1; }
+  .hours-row > .hours-total { grid-column: auto; font-size: 14px; color: inherit; font-weight: 700; }
+}

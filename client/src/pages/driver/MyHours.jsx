@@ -120,11 +120,11 @@ export default function MyHours() {
                   <input type="time" aria-label={`Start on ${niceDate(day)}`} max={day === today ? nowTime : undefined} value={e.start} onChange={ev => edit(day, 'start', ev.target.value)} />
                   <span className="muted" aria-hidden="true">–</span>
                   <input type="time" aria-label={`Finish on ${niceDate(day)}`} max={day === today ? nowTime : undefined} value={e.end} onChange={ev => edit(day, 'end', ev.target.value)} />
-                  <span className="hours-total">{mins != null ? hoursText(mins) : '—'}</span>
                   {savedDay === day && !changed.has(day)
                     ? <span className="saved-tick" role="status" aria-label="Saved"><CheckIcon /></span>
                     : <button className="icon-btn-sm green" title="Save this day" aria-label={`Save ${niceDate(day)}`}
                         disabled={!changed.has(day)} onClick={() => saveDay(day)}><CheckIcon /></button>}
+                  <span className="hours-total">{mins != null ? hoursText(mins) : '—'}</span>
                 </>
               ) : (
                 <span className="muted hours-none">{future ? (shiftDays.has(day) ? 'Shift booked' : '—') : 'No shift'}</span>
