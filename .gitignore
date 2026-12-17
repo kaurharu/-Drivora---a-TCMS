@@ -6,4 +6,5 @@ dist/
 .DS_Store
 cookies.txt
 contractor.json
-test-data/backups/
+test-data/
+backups/
