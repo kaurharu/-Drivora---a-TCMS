@@ -10,6 +10,9 @@
     <!-- Browser tab icon -->
     <link rel="icon" type="image/png" href="/icons/favicon-64.png" />
 
+    <!-- The app "ID card": name, icon and start page when added to the Home Screen -->
+    <link rel="manifest" href="/manifest.webmanifest" />
+
     <!-- iPhone and iPad: home-screen icon and full-screen mode -->
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -19,15 +22,6 @@
   </head>
   <body>
     <div id="root"></div>
-    <!-- Admin pages use their own app "ID card", so the Home Screen gets a separate "Drivora Admin" app -->
-    <script>
-      if (location.pathname.indexOf('/admin') === 0) {
-        var m = document.querySelector('link[rel="manifest"]');
-        if (m) m.href = '/manifest-admin.webmanifest';
-        document.querySelector('meta[name="apple-mobile-web-app-title"]').content = 'Drivora Admin';
-        document.title = 'Drivora Admin';
-      }
-    </script>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
