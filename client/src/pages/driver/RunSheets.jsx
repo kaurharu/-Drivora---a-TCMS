@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from '../../api.js';
 import ConfirmDialog from '../../components/ConfirmDialog.jsx';
 import FileViewer from '../../components/FileViewer.jsx';
-import { TrashIcon } from '../../components/Icons.jsx';
+import { EditIcon, TrashIcon } from '../../components/Icons.jsx';
 import { addDays, niceDate, todayISO } from '../../utils/dates.js';
 import { sizeText, uploadFile } from '../../utils/upload.js';
 
@@ -15,6 +15,8 @@ export default function RunSheets() {
   const [ask, setAsk] = useState(null);
   const [view, setView] = useState(null); // the file open in the viewer
   const fileRef = useRef(null);
+  const replaceRef = useRef(null);
+  const [replaceId, setReplaceId] = useState(null); // the run sheet being swapped for a new photo
   const today = todayISO();
 
   const load = useCallback(() => {
@@ -44,6 +46,21 @@ export default function RunSheets() {
     catch (err) { setError(err.message); }
   }
 
+  async function replace(e) {
+    const newFile = e.target.files?.[0];
+    e.target.value = '';
+    if (!newFile || !replaceId) return;
+    setError(''); setBusy(true);
+    try { await uploadFile(`/run-sheets/${replaceId}`, newFile, 'PUT'); load(); }
+    catch (err) { setError(err.message); }
+    finally { setBusy(false); setReplaceId(null); }
+  }
+
+  function pickReplacement(id) {
+    setReplaceId(id);
+    replaceRef.current?.click();
+  }
+
   async function remove(id) {
     try { await api(`/run-sheets/${id}`, { method: 'DELETE' }); load(); }
     catch (err) { setError(err.message); }
@@ -57,6 +74,8 @@ export default function RunSheets() {
   return (
     <>
       {view && <FileViewer {...view} onClose={() => setView(null)} />}
+      {/* Hidden picker used by the Replace (pencil) button */}
+      <input ref={replaceRef} type="file" accept="image/*,application/pdf,.heic,.heif" hidden onChange={replace} />
       <h1>Run sheets</h1>
       <p className="chip warn" style={{ whiteSpace: 'normal', padding: 10, borderRadius: 10, maxWidth: 640 }}>
         Run sheets are deleted 30 days after upload. Download any you need to keep.
@@ -93,12 +112,14 @@ export default function RunSheets() {
                 </span>
                 <span className="btn-row">
                   <button type="button" className="ghost quick" onClick={() => setView({ src: `/api/run-sheets/${f.run_sheet_id}/file`, title: f.file_name, isPdf: f.mime_type === 'application/pdf' })}>Open</button>
-                  {!sentAt && (
-                    <button className="icon-btn-sm red" title="Delete this run sheet" aria-label="Delete this run sheet"
-                      onClick={() => setAsk({ title: 'Delete this run sheet?', message: `${niceDate(f.work_date)} · ${f.file_name}`, confirmLabel: 'Yes, delete', onConfirm: () => remove(f.run_sheet_id) })}>
-                      <TrashIcon />
-                    </button>
-                  )}
+                  <button className="icon-btn-sm" title="Replace with a different photo" aria-label="Replace this run sheet" disabled={busy}
+                    onClick={() => setAsk({ title: 'Replace this run sheet?', message: `${niceDate(f.work_date)} · ${f.file_name}. Pick the right photo next${sentAt ? '. Your contractor will see the new one.' : '.'}`, confirmLabel: 'Choose photo', cancelLabel: 'Cancel', onConfirm: () => pickReplacement(f.run_sheet_id) })}>
+                    <EditIcon />
+                  </button>
+                  <button className="icon-btn-sm red" title="Delete this run sheet" aria-label="Delete this run sheet" disabled={busy}
+                    onClick={() => setAsk({ title: 'Delete this run sheet?', message: `${niceDate(f.work_date)} · ${f.file_name}${sentAt ? '. This week was already sent, so it disappears for your contractor too.' : ''}`, confirmLabel: 'Yes, delete', cancelLabel: 'Cancel', onConfirm: () => remove(f.run_sheet_id) })}>
+                    <TrashIcon />
+                  </button>
                 </span>
               </div>
             ))}

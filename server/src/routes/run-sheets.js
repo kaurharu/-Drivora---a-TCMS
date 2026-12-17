@@ -73,17 +73,34 @@ router.post('/', requireDriver, rawFile, async (req, res) => {
 });
 
 // DELETE /api/run-sheets/:id   (only before that week is sent)
+// DELETE /api/run-sheets/:id   a driver removes a run sheet they uploaded by mistake (also from Supabase)
 router.delete('/:id', requireDriver, async (req, res) => {
   const { rows } = await query(
-    `DELETE FROM run_sheets r
-      WHERE r.run_sheet_id = $1 AND r.driver_id = $2
-        AND NOT EXISTS (SELECT 1 FROM run_sheet_sends s
-                         WHERE s.driver_id = r.driver_id AND s.week_start = date_trunc('week', r.work_date)::date)
-      RETURNING r.storage_path`,
+    `DELETE FROM run_sheets WHERE run_sheet_id = $1 AND driver_id = $2 RETURNING storage_path`,
     [req.params.id, req.user.driverId]);
-  if (!rows[0]) return res.status(404).json({ message: 'Not found, or that week was already sent' });
+  if (!rows[0]) return res.status(404).json({ message: 'Run sheet not found' });
   await removeFiles([rows[0].storage_path]);
   res.status(204).end();
+});
+
+// PUT /api/run-sheets/:id   body: the new file. Swaps a wrong photo for the right one (same day).
+router.put('/:id', requireDriver, rawFile, async (req, res) => {
+  const old = await query('SELECT work_date, contractor_id, storage_path FROM run_sheets WHERE run_sheet_id = $1 AND driver_id = $2',
+    [req.params.id, req.user.driverId]);
+  if (!old.rows[0]) return res.status(404).json({ message: 'Run sheet not found' });
+  const file = readUpload(req);
+  if (file.error) return res.status(400).json({ message: file.error });
+
+  const ext = file.type === 'application/pdf' ? 'pdf' : file.type.split('/')[1].replace('jpeg', 'jpg');
+  const { work_date, contractor_id, storage_path } = old.rows[0];
+  const path = `run-sheets/${contractor_id}/${req.user.driverId}/${work_date}-${randomPart()}.${ext}`;
+  await putFile(path, file.data, file.type);
+  await query(
+    `UPDATE run_sheets SET file_name = $1, mime_type = $2, size_bytes = $3, storage_path = $4, data = NULL
+      WHERE run_sheet_id = $5`,
+    [file.name, file.type, file.data.length, path, req.params.id]);
+  await removeFiles([storage_path]);   // the wrong file goes from Supabase too
+  res.json({ runSheetId: Number(req.params.id) });
 });
 
 // POST /api/run-sheets/send   body: { "weekStart": "2026-12-14" }
