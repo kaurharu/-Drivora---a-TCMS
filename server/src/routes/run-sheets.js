@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { query } from '../db.js';
 import { requireAuth, requireRole, requirePasswordChanged } from '../middleware/auth.js';
 import { rawFile, readUpload, sendFile } from '../files.js';
+import { putFile, randomPart, redirectToFile, removeFiles } from '../storage.js';
 
 const router = Router();
 router.use(requireAuth, requirePasswordChanged);
@@ -19,7 +20,9 @@ function requireDriver(req, res, next) {
 // Run sheets are deleted 30 days after upload. We tidy up whenever someone looks,
 // so no separate timer (cron job) is needed.
 async function removeOld() {
-  await query(`DELETE FROM run_sheets WHERE created_at < now() - interval '${KEEP_DAYS} days'`);
+  const { rows } = await query(
+    `DELETE FROM run_sheets WHERE created_at < now() - interval '${KEEP_DAYS} days' RETURNING storage_path`);
+  await removeFiles(rows.map(r => r.storage_path));   // and the files in Supabase
 }
 
 // The list never includes the file bytes, only details
@@ -45,27 +48,41 @@ router.post('/', requireDriver, rawFile, async (req, res) => {
   const file = readUpload(req);
   if (file.error) return res.status(400).json({ message: file.error });
 
-  const { rows } = await query(
-    `INSERT INTO run_sheets (driver_id, contractor_id, work_date, file_name, mime_type, size_bytes, data)
-     SELECT $1, d.contractor_id, COALESCE($2::date, ${TODAY}), $3, $4, $5, $6
-       FROM drivers d
-      WHERE d.driver_id = $1
-        AND COALESCE($2::date, ${TODAY}) BETWEEN ${TODAY} - 14 AND ${TODAY}
-     RETURNING run_sheet_id`,
-    [req.user.driverId, date, file.name, file.type, file.data.length, file.data]);
-  if (!rows[0]) return res.status(400).json({ message: 'Run sheets can be added for today or the last 14 days' });
-  res.status(201).json({ runSheetId: rows[0].run_sheet_id });
+  // Check the day first, so we never store a file we then refuse
+  const day = await query(
+    `SELECT COALESCE($1::date, ${TODAY}) AS work_date,
+            COALESCE($1::date, ${TODAY}) BETWEEN ${TODAY} - 14 AND ${TODAY} AS ok`, [date]);
+  if (!day.rows[0].ok) return res.status(400).json({ message: 'Run sheets can be added for today or the last 14 days' });
+
+  // run-sheets/<contractor>/<driver>/<date>-<random>.jpg   (the random part makes it unguessable)
+  const ext = file.type === 'application/pdf' ? 'pdf' : file.type.split('/')[1].replace('jpeg', 'jpg');
+  const path = `run-sheets/${req.user.contractorId}/${req.user.driverId}/${day.rows[0].work_date}-${randomPart()}.${ext}`;
+  await putFile(path, file.data, file.type);
+
+  try {
+    const { rows } = await query(
+      `INSERT INTO run_sheets (driver_id, contractor_id, work_date, file_name, mime_type, size_bytes, storage_path)
+       SELECT $1, d.contractor_id, $2::date, $3, $4, $5, $6 FROM drivers d WHERE d.driver_id = $1
+       RETURNING run_sheet_id`,
+      [req.user.driverId, day.rows[0].work_date, file.name, file.type, file.data.length, path]);
+    res.status(201).json({ runSheetId: rows[0].run_sheet_id });
+  } catch (err) {
+    await removeFiles([path]);    // don't leave a file behind if saving the record failed
+    throw err;
+  }
 });
 
 // DELETE /api/run-sheets/:id   (only before that week is sent)
 router.delete('/:id', requireDriver, async (req, res) => {
-  const { rowCount } = await query(
+  const { rows } = await query(
     `DELETE FROM run_sheets r
       WHERE r.run_sheet_id = $1 AND r.driver_id = $2
         AND NOT EXISTS (SELECT 1 FROM run_sheet_sends s
-                         WHERE s.driver_id = r.driver_id AND s.week_start = date_trunc('week', r.work_date)::date)`,
+                         WHERE s.driver_id = r.driver_id AND s.week_start = date_trunc('week', r.work_date)::date)
+      RETURNING r.storage_path`,
     [req.params.id, req.user.driverId]);
-  if (!rowCount) return res.status(404).json({ message: 'Not found, or that week was already sent' });
+  if (!rows[0]) return res.status(404).json({ message: 'Not found, or that week was already sent' });
+  await removeFiles([rows[0].storage_path]);
   res.status(204).end();
 });
 
@@ -106,7 +123,7 @@ router.get('/team', requireRole('contractor'), async (req, res) => {
 // GET /api/run-sheets/:id/file   the driver who uploaded it, or their contractor once sent
 router.get('/:id/file', async (req, res) => {
   const { rows } = await query(
-    `SELECT r.file_name AS name, r.mime_type AS type, r.data
+    `SELECT r.file_name AS name, r.mime_type AS type, r.data, r.storage_path
        FROM run_sheets r
       WHERE r.run_sheet_id = $1
         AND (r.driver_id = $2
@@ -115,7 +132,8 @@ router.get('/:id/file', async (req, res) => {
                    WHERE s.driver_id = r.driver_id AND s.week_start = date_trunc('week', r.work_date)::date)))`,
     [req.params.id, req.user.driverId ?? 0, req.user.contractorId ?? 0, req.user.role]);
   if (!rows[0]) return res.status(404).json({ message: 'Not found' });
-  sendFile(res, rows[0]);
+  if (rows[0].storage_path) return redirectToFile(res, rows[0].storage_path);
+  sendFile(res, rows[0]);          // an older run sheet that hasn't been moved yet
 });
 
 export default router;

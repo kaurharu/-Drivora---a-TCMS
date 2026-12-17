@@ -11,7 +11,7 @@ import truckRoutes from './routes/trucks.js';
 import driverRoutes from './routes/drivers.js';
 import shiftPlanRoutes from './routes/shift-plans.js';
 import shiftRoutes from './routes/shifts.js';
-import photoRoutes from './routes/photo.js';
+import photoRoutes, { photoViewRoutes } from './routes/photo.js';
 import meRoutes from './routes/me.js';
 import driverProfileRoutes from './routes/driver-profile.js';
 import timeEntryRoutes from './routes/time-entries.js';
@@ -47,6 +47,7 @@ app.use('/api/trucks', truckRoutes);
 app.use('/api/drivers', driverRoutes);
 app.use('/api/shifts', shiftPlanRoutes);
 app.use('/api/shifts', shiftRoutes);
+app.use('/api/photos', photoViewRoutes);                 // open a team member's photo
 app.use('/api/me/photo', photoRoutes);                 // before /api/me: any role can have a photo
 app.use('/api/me/driver-profile', driverProfileRoutes);
 app.use('/api/me', meRoutes);

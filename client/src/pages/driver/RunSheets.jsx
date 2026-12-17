@@ -65,7 +65,7 @@ export default function RunSheets() {
           <input type="date" value={date} min={addDays(today, -14)} max={today} onChange={e => setDate(e.target.value)} />
         </label>
         <label>Photo or PDF of your run sheet
-          <input ref={fileRef} type="file" accept="image/*,application/pdf" onChange={e => setFile(e.target.files?.[0] ?? null)} />
+          <input ref={fileRef} type="file" accept="image/*,.heic,.heif,application/pdf" onChange={e => setFile(e.target.files?.[0] ?? null)} />
         </label>
         {error && <p className="error" role="alert">{error}</p>}
         <button className="btn" disabled={!file || busy}>{busy ? 'Uploading…' : 'Save run sheet'}</button>

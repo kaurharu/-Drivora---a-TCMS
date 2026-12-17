@@ -35,7 +35,8 @@ export default function InvoiceView() {
     <div className="invoice-page">
       <div className="no-print btn-row">
         <button className="ghost" onClick={() => navigate(-1)}>← Back</button>
-        <button className="btn" onClick={printInvoice}>Print or save as PDF</button>
+        <a className="btn quick" href={`/api/invoices/${inv.invoice_id}/pdf`}>Download PDF</a>
+        <button className="ghost" onClick={printInvoice}>Print</button>
       </div>
 
       <article className="invoice card">

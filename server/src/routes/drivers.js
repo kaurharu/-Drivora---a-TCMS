@@ -2,6 +2,7 @@ import { Router } from 'express';
 import bcrypt from 'bcryptjs';
 import { z } from 'zod';
 import { driverInviteMessage } from '../messages.js';
+import { photoSql } from './photo.js';
 import { pool, query } from '../db.js';
 import { requireAuth, requireRole, requirePasswordChanged } from '../middleware/auth.js';
 
@@ -12,7 +13,7 @@ const driverSql = `
   SELECT d.driver_id, d.is_owner_driver, d.driver_status, d.joining_date, d.regular_truck_id,
          t.registration_number AS regular_truck_rego,
          d.licence_number, d.licence_state, d.licence_class, d.licence_expiry,
-         u.user_id, u.full_name, u.email, u.phone, u.last_login, u.photo
+         u.user_id, u.full_name, u.email, u.phone, u.last_login, ${photoSql()} AS photo
     FROM drivers d
     JOIN users u ON u.user_id = d.user_id
     LEFT JOIN trucks t ON t.truck_id = d.regular_truck_id`;

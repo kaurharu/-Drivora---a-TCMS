@@ -2,7 +2,7 @@ import express from 'express';
 
 // Accept one file sent as the raw request body (not JSON).
 // The browser shrinks photos first, so most files are 200 to 600 KB.
-export const MAX_FILE_BYTES = 4 * 1024 * 1024; // 4 MB, enough for a PDF
+export const MAX_FILE_BYTES = 10 * 1024 * 1024; // 10 MB, the same limit as the Supabase bucket
 export const FILE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'];
 export const rawFile = express.raw({ type: FILE_TYPES, limit: MAX_FILE_BYTES });
 

@@ -3,6 +3,8 @@ import { z } from 'zod';
 import { pool, query } from '../db.js';
 import { requireAuth, requireRole, requirePasswordChanged } from '../middleware/auth.js';
 import { minutesSql } from './time-entries.js';
+import { saveInvoicePdf } from '../invoice-pdf.js';
+import { redirectToFile } from '../storage.js';
 
 const router = Router();
 router.use(requireAuth, requirePasswordChanged);
@@ -92,6 +94,10 @@ router.post('/', requireDriver, async (req, res) => {
       [rows[0].invoice_id, req.user.userId]);
     await client.query('COMMIT');
     const created = await query(`${invoiceSql} WHERE i.invoice_id = $1`, [rows[0].invoice_id]);
+    // Keep a PDF copy of exactly what was sent. If storage is down, the invoice is still sent:
+    // the PDF is made the first time someone downloads it instead.
+    try { created.rows[0].pdf_path = await saveInvoicePdf(created.rows[0]); }
+    catch (err) { console.error('Invoice PDF not saved yet:', err.message); }
     res.status(201).json(created.rows[0]);
   } catch (err) {
     await client.query('ROLLBACK');
@@ -176,6 +182,16 @@ router.get('/:id', async (req, res) => {
     [Number(req.params.id), req.user.driverId ?? 0, req.user.role === 'contractor' ? req.user.contractorId : 0]);
   if (!rows[0]) return res.status(404).json({ message: 'Invoice not found' });
   res.json(rows[0]);
+});
+
+// GET /api/invoices/:id/pdf   downloads the saved PDF (made now if it's an older invoice)
+router.get('/:id/pdf', async (req, res) => {
+  const { rows } = await query(
+    `${invoiceSql} WHERE i.invoice_id = $1 AND (i.driver_id = $2 OR i.contractor_id = $3)`,
+    [Number(req.params.id), req.user.driverId ?? 0, req.user.role === 'contractor' ? req.user.contractorId : 0]);
+  if (!rows[0]) return res.status(404).json({ message: 'Invoice not found' });
+  const path = rows[0].pdf_path ?? await saveInvoicePdf(rows[0]);
+  await redirectToFile(res, path, `${rows[0].invoice_number}.pdf`);
 });
 
 export default router;

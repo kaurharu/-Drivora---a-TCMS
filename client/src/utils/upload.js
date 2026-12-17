@@ -1,7 +1,12 @@
 // Photos straight from a phone camera are 3 to 6 MB. We shrink them in the browser
 // (longest side 1600 px, JPG) so they upload fast and stay readable. PDFs go as they are.
 const MAX_SIDE = 1600;
-export const MAX_UPLOAD_MB = 4;
+export const MAX_UPLOAD_MB = 10;     // same as the Supabase bucket limit
+
+// iPhones save photos as HEIC. Safari can read them (and usually sends a JPG anyway);
+// some other browsers send them with no type at all, so we also check the file name.
+const isHeic = (file) => /image\/hei[cf]/.test(file.type) || /\.hei[cf]$/i.test(file.name || '');
+const looksLikePhoto = (file) => file.type.startsWith('image/') || isHeic(file) || /\.(jpe?g|png|webp)$/i.test(file.name || '');
 
 function shrinkPhoto(file) {
   return new Promise((resolve, reject) => {
@@ -15,7 +20,9 @@ function shrinkPhoto(file) {
       URL.revokeObjectURL(img.src);
       canvas.toBlob(b => b ? resolve(b) : reject(new Error('Could not read that photo')), 'image/jpeg', 0.8);
     };
-    img.onerror = () => reject(new Error('That file is not a photo we can read'));
+    img.onerror = () => reject(new Error(isHeic(file)
+      ? "This browser can't open iPhone HEIC photos. Open Drivora in Safari, or on the iPhone go to Settings > Camera > Formats and choose Most Compatible."
+      : 'That file is not a photo we can read'));
     img.src = URL.createObjectURL(file);
   });
 }
@@ -25,7 +32,7 @@ export async function uploadFile(path, file, method = 'POST') {
   let body = file;
   let type = file.type;
   let name = file.name || 'file';
-  if (type.startsWith('image/')) {
+  if (looksLikePhoto(file)) {          // every photo becomes a smaller JPG (HEIC included)
     body = await shrinkPhoto(file);
     type = 'image/jpeg';
     name = name.replace(/\.[^.]+$/, '') + '.jpg';

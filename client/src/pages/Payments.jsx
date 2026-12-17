@@ -112,7 +112,10 @@ export default function Payments() {
                   <span className={`chip ${STATUS[i.status][1]}`}>{STATUS[i.status][0]}</span>
                 </div>
                 <p className="muted">Week {niceDate(i.week_start)} – {niceDate(addDays(i.week_start, 6))} · {hoursText(i.total_minutes)} · <b>{money(i.total)}</b></p>
-                <Link to={`/invoices/${i.invoice_id}`} className="ghost quick" style={{ alignSelf: 'flex-start' }}>View invoice</Link>
+                <div className="btn-row">
+                  <Link to={`/invoices/${i.invoice_id}`} className="ghost quick">View invoice</Link>
+                  <a href={`/api/invoices/${i.invoice_id}/pdf`} className="ghost quick">Download PDF</a>
+                </div>
               </div>
               {(i.events ?? []).filter(e => e.kind !== 'sent').map(e => (
                 <div key={e.eventId} className={`pay-event ${e.kind === 'paid' ? 'ok' : 'warn'}`}>
