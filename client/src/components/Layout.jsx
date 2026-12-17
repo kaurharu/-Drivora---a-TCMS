@@ -112,6 +112,7 @@ export default function Layout() {
           )
         )}
         <div className="side-spacer" />
+        {user.role !== 'admin' && <NavLink to="/help" onClick={close}>Help</NavLink>}
         <NavLink to="/change-password" onClick={close}>Change password</NavLink>
         <button className="side-logout" onClick={handleLogout}>Sign out</button>
         <p style={{ color: '#94A3B8', fontSize: 11, padding: '8px 14px 0' }}>Designed by Harinder Kaur</p>

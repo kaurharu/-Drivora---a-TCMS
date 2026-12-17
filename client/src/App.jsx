@@ -30,6 +30,7 @@ import Payments from './pages/Payments.jsx';
 import InvoiceView from './pages/InvoiceView.jsx';
 import NoticeBoard from './pages/NoticeBoard.jsx';
 import TeamChat from './pages/TeamChat.jsx';
+import Help from './pages/Help.jsx';
 
 export default function App() {
   const { user, loading } = useAuth();
@@ -82,6 +83,7 @@ export default function App() {
       {/* Team pages: everyone in a contractor's team */}
       <Route element={<ProtectedRoute roles={['driver', 'contractor']}><Layout /></ProtectedRoute>}>
         <Route path="/invoices/:id" element={<InvoiceView />} />
+        <Route path="/help" element={<Help />} />
         <Route path="/notice-board" element={<NoticeBoard />} />
         <Route path="/team-chat" element={<TeamChat />} />
       </Route>

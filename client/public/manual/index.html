@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drivora help</title>
+<meta name="claude:search" content="A visual, step-by-step user manual for the Drivora transport app, for contractors and drivers. Each step has a phone screen mock-up with the option to tap ringed in orange and a numbered callout. It covers installing the app on iPhone and Android, first sign-in, the dashboard, adding drivers, sites and trucks, allocating shifts and a driver quick reference.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a1628);--ink:light-dark(#0f1b2d,#e8eef7);--mute:light-dark(#526075,#9fb0c8);--line:light-dark(#e3e8ef,#22324a);--soft:light-dark(#f3f6fb,#101f36);--navy:#0F2A44;--blue:#1D4ED8;--vis:#F97316}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+img{max-width:100%}
+a{color:var(--blue)}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+h1,h2{font-family:"Inter Tight",Inter,sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(34px,5vw,52px);color:var(--navy)}
+:root[data-theme=dark] h1{color:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) h1{color:#fff}}
+h2{font-size:clamp(26px,3.4vw,36px)}
+h3{font-size:19px;margin:0 0 4px}
+p{margin:0}
+.lead{font-size:18px;color:var(--mute);max-width:60ch;margin-top:12px}
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:40px;align-items:center}
+.logo{width:min(300px,70%);margin-bottom:22px;background:#fff;border-radius:14px;padding:8px 12px}
+.who{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.who span{background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:14px;font-weight:600}
+.open{display:inline-flex;align-items:center;min-height:48px;margin-top:22px;padding:10px 20px;border-radius:12px;background:var(--blue);color:#fff;font-weight:700;text-decoration:none;overflow-wrap:anywhere}
+.open:hover,.open:focus-visible{background:var(--navy);outline:3px solid var(--vis);outline-offset:2px}
+.by{margin-top:18px;font-size:15px;font-weight:600;color:var(--mute)}
+.key{display:flex;gap:10px;align-items:center;margin-top:22px;font-size:15px;color:var(--mute)}
+.key i{display:inline-block;width:34px;height:22px;border:3px solid var(--vis);border-radius:6px;flex:none}
+.scen{background:var(--navy);color:#fff}
+.scen .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}
+.scen h3{font-size:14px;color:#9fc0ff;font-weight:600}
+.scen p{font-size:16px;font-weight:600;line-height:1.4}
+.scen small{display:block;font-weight:400;color:#c9d6ea;font-size:14px}
+.ex{grid-column:1/-1;font:700 clamp(20px,2.4vw,26px)/1.2 "Inter Tight",Inter,sans-serif;color:#fff}
+.note{font-size:13px;color:#c9d6ea;grid-column:1/-1}
+nav.toc{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .scroll{display:flex;gap:6px;overflow-x:auto;padding:10px max(5vw,16px);max-width:1280px;margin:0 auto}
+nav a{flex:none;text-decoration:none;color:var(--ink);font-size:14px;font-weight:600;padding:8px 12px;border-radius:999px;background:var(--soft)}
+nav a:hover,nav a:focus-visible{background:var(--navy);color:#fff;outline:none}
+/* sections */
+section.sec{border-top:1px solid var(--line)}
+section.sec:nth-of-type(even){background:var(--soft)}
+.num{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:12px;background:var(--navy);color:#fff;font:800 19px "Inter Tight",sans-serif;margin-bottom:12px}
+:root[data-theme=dark] .num{background:var(--blue)}
+.intro{color:var(--mute);margin-top:10px;max-width:62ch;font-size:17px}
+.step{display:grid;grid-template-columns:auto minmax(0,1fr);gap:36px;align-items:start;margin-top:30px}
+.step + .step{margin-top:44px}
+.phones{display:flex;gap:22px;flex-wrap:wrap}
+.cap{font-size:13px;color:var(--mute);text-align:center;margin-top:8px;max-width:250px}
+ol.co{list-style:none;margin:0;padding:0;display:grid;gap:14px;counter-reset:c}
+ol.co li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:12px;align-items:start}
+ol.co li::before{counter-increment:c;content:counter(c);width:28px;height:28px;border-radius:50%;background:var(--vis);color:#fff;font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center}
+ol.co b{display:block;font-size:17px}
+ol.co span{color:var(--mute);font-size:15px}
+.sub{font:700 15px Inter,sans-serif;color:var(--blue);margin:0 0 12px}
+.tip{margin-top:18px;border-left:4px solid var(--blue);background:var(--bg);padding:12px 16px;border-radius:0 10px 10px 0;font-size:15px}
+section.sec:nth-of-type(odd) .tip{background:var(--soft)}
+/* summary table */
+.tbl{overflow-x:auto;margin-top:24px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600}
+td:first-child{font-weight:700;white-space:nowrap}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:36px}
+.owner{margin-top:30px;background:var(--navy);color:#fff;border-radius:18px;padding:24px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:28px;align-items:center}
+.owner h3{font-size:22px}
+.owner p{color:#d4def0}
+.owner ol.co span{color:#d4def0}
+footer{font-size:14px;color:var(--mute)}
+
+/* ---------- phone mock-ups ---------- */
+.ph{width:250px;flex:none;background:#0b1220;border-radius:38px;padding:9px;box-shadow:0 18px 40px -18px rgba(15,42,68,.55),inset 0 0 0 2px #2a3446}
+.scr{position:relative;height:510px;border-radius:30px;overflow:hidden;background:#F1F5F9;color:#0f172a;display:flex;flex-direction:column;font:12px/1.35 Inter,sans-serif}
+.sb{display:flex;justify-content:space-between;align-items:center;padding:8px 20px 4px;font-weight:700;font-size:11px;background:var(--navy);color:#fff}
+.sb.lt{background:#fff;color:#0f172a}
+.sb em{width:64px;height:16px;background:#000;border-radius:10px}
+.tb{display:flex;align-items:center;justify-content:space-between;background:var(--navy);color:#fff;padding:8px 12px;font-weight:700;font-size:14px}
+.tb .m{font-size:18px;line-height:1}
+.av{width:26px;height:26px;border-radius:50%;background:#3b82f6;color:#fff;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700}
+.pg{padding:10px;display:flex;flex-direction:column;gap:8px;flex:1;overflow:hidden}
+.pg h4{margin:0;font:800 17px "Inter Tight",sans-serif}
+.pg h5{margin:0;font-size:13px}
+.mu{color:#64748b;font-size:11px}
+.cd{background:#fff;border:1px solid #e2e8f0;border-radius:11px;padding:9px;display:flex;flex-direction:column;gap:7px}
+.rw{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.f{display:flex;flex-direction:column;gap:3px;font-weight:600;font-size:11px;color:#334155}
+.in{background:#fff;border:1px solid #cbd5e1;border-radius:8px;padding:6px 8px;font-weight:500;font-size:12px;color:#0f172a;min-height:28px;display:flex;justify-content:space-between;align-items:center}
+.in.ph-t{color:#94a3b8}
+.dd::after{content:"▾";color:#64748b}
+.b{background:var(--blue);color:#fff;border-radius:9px;padding:8px;text-align:center;font-weight:700;font-size:12px}
+.g{background:#fff;border:1px solid #cbd5e1;border-radius:9px;padding:6px 10px;font-weight:600;font-size:11px;text-align:center}
+.chip{display:inline-block;border-radius:999px;padding:2px 8px;font-size:10px;font-weight:700;background:#dbeafe;color:#1e40af}
+.chip.ok{background:#dcfce7;color:#166534}.chip.wn{background:#ffedd5;color:#9a3412}
+.seg{display:flex;background:#e2e8f0;border-radius:9px;padding:3px}
+.seg div{flex:1;text-align:center;padding:5px;border-radius:7px;font-weight:600}
+.seg .on{background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.15)}
+.c2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.st{background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:7px}
+.st b{display:block;font:800 20px "Inter Tight",sans-serif}
+.auth{background:var(--navy);flex:1;padding:14px;display:flex;flex-direction:column;gap:10px;justify-content:center}
+.auth.lt{background:#F1F5F9}
+.wlogo{background:#fff;border-radius:10px;padding:6px;width:150px;align-self:center}
+/* side drawer */
+.dr{position:absolute;inset:0;display:flex}
+.dr .sd{width:74%;background:var(--navy);color:#e2e8f0;padding:30px 10px 10px;display:flex;flex-direction:column;gap:2px}
+.dr .sh{flex:1;background:rgba(2,6,23,.45)}
+.sd .nm{padding:6px 8px 8px}
+.sd .nm b{color:#fff;display:block;font-size:13px}
+.sd .nm span{font-size:10px;color:#cbd5e1}
+.sd a{color:#e2e8f0;text-decoration:none;padding:5px 8px;border-radius:7px;font-size:11.5px;display:flex;justify-content:space-between;align-items:center}
+.sd a.ac{background:var(--blue);color:#fff}
+.sd .hd{font-size:9.5px;color:#93a4bd;padding:6px 8px 2px;font-weight:700}
+.sd .bd{background:var(--vis);color:#fff;border-radius:99px;padding:0 6px;font-size:9px}
+/* browser chrome */
+.url{background:#fff;border-radius:10px;padding:6px 10px;font-size:11px;color:#334155;text-align:center}
+.bbar{background:#f8fafc;border-top:1px solid #e2e8f0;padding:8px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:15px;color:#2563eb}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#f2f2f7;border-radius:18px 18px 0 0;padding:12px 10px;display:flex;flex-direction:column;gap:6px;box-shadow:0 -8px 30px rgba(0,0,0,.25)}
+.sheet .it{background:#fff;border-radius:10px;padding:9px 12px;display:flex;justify-content:space-between;font-size:12px}
+.menu{position:absolute;right:8px;top:62px;width:170px;background:#fff;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.3);padding:6px 0;display:flex;flex-direction:column}
+.menu div{padding:7px 12px;font-size:12px}
+.dim::before{content:"";position:absolute;inset:0;background:rgba(2,6,23,.35)}
+.dlg{position:absolute;left:14px;right:14px;top:160px;background:#fff;border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:10px;box-shadow:0 10px 40px rgba(0,0,0,.35)}
+.appic{width:44px;height:44px;border-radius:11px}
+.hs{background:linear-gradient(160deg,#1e3a8a,#0f2a44);flex:1;padding:30px 16px;display:grid;grid-template-columns:repeat(4,1fr);gap:14px 10px;align-content:start}
+.hs div{display:flex;flex-direction:column;align-items:center;gap:4px;color:#fff;font-size:10px}
+.hs i{width:44px;height:44px;border-radius:11px;background:rgba(255,255,255,.18);display:block}
+.day{display:flex;gap:4px;flex-wrap:wrap}
+.day span{border:1px solid #cbd5e1;background:#fff;border-radius:7px;padding:3px 6px;font-size:10px;font-weight:600}
+.day .on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.av2{display:flex;gap:4px}.av2 span{border:1px solid #cbd5e1;border-radius:7px;padding:4px 7px;font-size:10px;font-weight:700;background:#fff}
+.av2 .y{background:#dcfce7;border-color:#16a34a;color:#166534}.av2 .n{background:#fee2e2;border-color:#dc2626;color:#991b1b}
+.big{background:#16a34a;color:#fff;border-radius:12px;padding:14px;text-align:center;font-weight:800;font-size:15px}
+/* highlight callouts */
+.hl{position:relative;outline:3px solid var(--vis);outline-offset:2px;border-radius:9px;box-shadow:0 0 0 7px rgba(249,115,22,.22)}
+.hl::after{content:attr(data-n);position:absolute;top:-11px;right:-11px;width:20px;height:20px;border-radius:50%;background:var(--vis);color:#fff;font:700 11px/20px Inter,sans-serif;text-align:center;box-shadow:0 0 0 2px #fff;z-index:2}
+.hl.l::after{right:auto;left:-11px}
+@media (max-width:860px){.hero,.step,.two,.owner{grid-template-columns:minmax(0,1fr)}.scen .wrap{grid-template-columns:repeat(2,minmax(0,1fr))}.phones{justify-content:center}}
+@media (max-width:560px){.ph{width:240px}.scen .wrap{grid-template-columns:minmax(0,1fr)}}
+@page{size:A4;margin:10mm}.pdftoc{display:none}.pdftoc h2{font-size:26px;margin-bottom:10px}.pdftoc a{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:10px;padding:9px 0;border-bottom:1px dotted #cbd5e1;text-decoration:none;color:#0f1b2d;font-size:16px}.pdftoc b{color:#1D4ED8}.pdftoc em{font-style:normal;font-weight:700}@media print{.pdftoc{display:block;break-before:page}.step,.owner,.hero{grid-template-columns:auto minmax(0,1fr)!important;gap:22px}.two{grid-template-columns:1fr 1fr!important}.scen .wrap{grid-template-columns:repeat(4,minmax(0,1fr))!important}.phones{justify-content:flex-start!important;gap:12px}.ph{width:220px}.scr{height:470px}.band{padding-block:18px}section.sec:nth-of-type(even){background:#fff}.tbl,table{break-inside:avoid}nav.toc{display:none}section.sec{break-before:page}.step{break-inside:avoid}.ph{box-shadow:none}body{background:#fff;color:#0f1b2d}}
+</style>
+
+<style>
+/* Inside the app: no "open the app" button, no printed contents page, and a lighter top */
+html.inapp .open, html.inapp .pdftoc { display: none !important; }
+html.inapp body { font-size: 15px; }
+html.inapp nav.toc { top: 0; }
+.only-contractor-note { display: none; }
+</style>
+<script>
+// Help inside Drivora opens this page as /manual/index.html?role=driver (or contractor).
+// Drivers only see the parts that apply to them.
+(function () {
+  var q = new URLSearchParams(location.search);
+  var role = q.get('role');
+  if (window.top !== window.self || q.get('inapp')) document.documentElement.classList.add('inapp');
+  if (role !== 'driver') return;
+  var contractorOnly = ['home', 'drivers', 'sites', 'trucks', 'shifts', 'options'];
+  document.addEventListener('DOMContentLoaded', function () {
+    contractorOnly.forEach(function (id) {
+      var sec = document.getElementById(id);
+      if (sec) sec.style.display = 'none';
+      document.querySelectorAll('a[href="#' + id + '"]').forEach(function (a) { a.style.display = 'none'; });
+    });
+    var h = document.querySelector('#login h2');
+    if (h) h.textContent = 'First sign-in';
+    var heroPhone = document.querySelector('.hero .phones');   // that phone shows the contractor's dashboard
+    if (heroPhone) heroPhone.style.display = 'none';
+    var who = document.querySelector('.who');
+    if (who) who.innerHTML = '<span>Drivers</span>';
+  });
+})();
+</script>
+</head>
+<body>
+
+<header class="band">
+ <div class="wrap hero">
+  <div>
+   <img class="logo" src="logo.png" alt="Drivora">
+   <h1>Drivora user manual</h1>
+   <p class="lead">A quick visual guide to the Drivora app on your phone. Each step shows the screen, with the thing to tap ringed in orange and numbered.</p>
+   <div class="who"><span>Contractors</span><span>Drivers</span></div>
+   <a class="open" target="_top" href="https://drivora-a-tcms.vercel.app/">Open the Drivora app: drivora-a-tcms.vercel.app</a>
+   <p class="key"><i></i>Orange ring = tap or fill this. The number matches the note beside the screen.</p>
+   <p class="by">Designed by Harinder Kaur</p>
+  </div>
+  <div class="phones" style="justify-content:center">
+   <div>
+   <div class="ph"><div class="scr">
+    <div class="sb"><span>9:41</span><em></em><span>5G ▮</span></div>
+    <div class="tb"><span class="m">☰</span><span>Drivora</span><span class="av">MS</span></div>
+    <div class="pg">
+     <span class="mu">Thu 17 Dec</span><h4>Hello, Mandeep</h4>
+     <div class="c2"><div class="st"><b>3</b><span class="mu">Shifts today</span></div><div class="st"><b>1</b><span class="mu">Need a driver</span></div><div class="st"><b>3</b><span class="mu">Active drivers</span></div><div class="st"><b>14</b><span class="mu">Shifts this week</span></div></div>
+     <div class="cd"><div class="rw"><h5>Needs attention</h5><span class="mu" style="color:#1d4ed8">All shifts</span></div><div class="rw"><span>Fri 18 Dec · 05:00 · Woolworths Acacia Ridge</span><span class="chip wn">0/1</span></div></div>
+     <div class="cd"><h5>Hours this week</h5><div class="rw"><span>Amandeep Singh</span><b>38h 30m</b></div><div class="rw"><span>Deepinder Singh</span><b>40h 15m</b></div><div class="rw"><span>Mandeep Singh (you)</span><b>22h 00m</b></div></div>
+    </div></div></div>
+   <p class="cap">PB47 PTY LTD on Drivora</p></div>
+  </div>
+ </div>
+</header>
+
+<div class="band scen">
+ <div class="wrap">
+  <p class="ex">Take an example: this guide follows one company, PB47 PTY LTD, through every step.</p>
+  <div><h3>Company</h3><p>PB47 PTY LTD<small>Transport company with trucks, drivers and contracts from different clients</small></p></div>
+  <div><h3>Contractor</h3><p>Mandeep Singh<small>Company owner, also an owner-driver</small></p></div>
+  <div><h3>Trucks and drivers</h3><p>XP40ZC, XY57SD, YD45TD<small>All Semi. Drivers: Deepinder Singh, Amandeep Singh</small></p></div>
+  <div><h3>Client contract</h3><p>Woolworths<small>Logistics via Linfox. Sites: Larapinta, Heathwood, Acacia Ridge</small></p></div>
+  <p class="note">This example company is used in every screen below. Emails, phone numbers, times and hours are sample entries. Screens are mock-ups of the live app: replace them with real screenshots when you capture them.</p>
+ </div>
+</div>
+
+<div class="band pdftoc"><div class="wrap"><h2>Contents</h2><a href="#install"><b>0</b><span>Install Drivora as an app</span><em data-pg="install">Page 3</em></a><a href="#login"><b>1</b><span>Contractor login (first-time setup)</span><em data-pg="login">Page 4</em></a><a href="#home"><b>2</b><span>Dashboard overview</span><em data-pg="home">Page 5</em></a><a href="#drivers"><b>3</b><span>Add drivers</span><em data-pg="drivers">Page 6</em></a><a href="#sites"><b>4</b><span>Add sites</span><em data-pg="sites">Page 7</em></a><a href="#trucks"><b>5</b><span>Add trucks</span><em data-pg="trucks">Page 8</em></a><a href="#shifts"><b>6</b><span>Allocate a shift</span><em data-pg="shifts">Page 9</em></a><a href="#options"><b>7</b><span>Contractor options at a glance</span><em data-pg="options">Page 10</em></a><a href="#driver"><b>8</b><span>Driver guide</span><em data-pg="driver">Page 12</em></a></div></div>
+<nav class="toc" aria-label="Sections"><div class="scroll">
+ <a href="#install">Install the app</a><a href="#login">First sign-in</a><a href="#home">Dashboard</a><a href="#drivers">Add drivers</a><a href="#sites">Add sites</a><a href="#trucks">Add trucks</a><a href="#shifts">Allocate shifts</a><a href="#options">Contractor options</a><a href="#driver">Driver guide</a>
+</div></nav>
+
+<!-- 0 INSTALL -->
+<section class="sec band" id="install"><div class="wrap">
+ <span class="num">0</span>
+ <h2>Install Drivora as an app on your phone</h2>
+ <p class="intro">Open <a href="https://drivora-a-tcms.vercel.app/"><b>drivora-a-tcms.vercel.app</b></a> on your phone, then add it to your Home Screen. It then opens full screen like any other app, with no app store needed.</p>
+
+ <div class="step">
+  <div class="phones">
+   <div><div class="ph"><div class="scr">
+    <div class="sb lt"><span>9:41</span><em></em><span>5G ▮</span></div>
+    <div class="auth" style="flex:1"><img class="wlogo" src="logo.png" alt=""><div class="cd"><h5>Sign in</h5><div class="in ph-t">Email</div><div class="in ph-t">Password</div><div class="b">Sign in</div></div></div>
+    <div class="bbar"><span>‹</span><div class="url" style="flex:1">drivora-a-tcms.vercel.app</div><span class="hl" data-n="1" style="padding:0 6px;font-weight:800">···</span></div>
+   </div></div><p class="cap">iPhone · Safari</p></div>
+   <div><div class="ph"><div class="scr dim">
+    <div class="sb lt"><span>9:41</span><em></em><span>5G ▮</span></div>
+    <div class="auth" style="flex:1"></div>
+    <div class="sheet">
+     <div class="it" style="justify-content:flex-start;gap:10px"><img class="appic" style="width:30px;height:30px;border-radius:7px" src="icon.png" alt=""><b>Drivora</b></div>
+     <div class="it"><span>Copy</span><span>⧉</span></div>
+     <div class="it hl" data-n="2"><b>Add to Home Screen</b><span>⊞</span></div>
+     <div class="it"><span>Add Bookmark</span><span>☆</span></div>
+     <div class="it"><span>Find on Page</span><span>⌕</span></div>
+    </div>
+   </div></div><p class="cap">Share menu</p></div>
+  </div>
+  <div>
+   <p class="sub">iPhone (Safari)</p>
+   <ol class="co">
+    <li><div><b>Tap ··· (or the Share button)</b><span>At the bottom of Safari. On older iPhones, tap Share ⬆ straight away.</span></div></li>
+    <li><div><b>Tap Add to Home Screen</b><span>Choose Share first if you don't see it, then scroll down the list.</span></div></li>
+    <li><div><b>Keep "Open as Web App" on, then tap Add</b><span>The blue Drivora truck icon appears on your Home Screen.</span></div></li>
+   </ol>
+   <p class="tip">Use Safari on iPhone for the best result. Chrome on iPhone also works: tap Share, then Add to Home Screen.</p>
+  </div>
+ </div>
+
+ <div class="step">
+  <div class="phones">
+   <div><div class="ph"><div class="scr">
+    <div class="sb lt"><span>9:41</span><em></em><span>5G ▮</span></div>
+    <div class="rw" style="background:#fff;padding:6px 10px;border-bottom:1px solid #e2e8f0"><div class="url" style="flex:1;background:#f1f5f9">drivora-a-tcms.vercel.app</div><span class="hl" data-n="1" style="font-size:16px;padding:0 6px;font-weight:800">⋮</span></div>
+    <div class="auth" style="flex:1"></div>
+    <div class="menu">
+     <div>New tab</div><div>History</div><div>Bookmarks</div>
+     <div class="hl" data-n="2" style="font-weight:700">Add to Home screen</div>
+     <div>Settings</div>
+    </div>
+   </div></div><p class="cap">Android · Chrome</p></div>
+   <div><div class="ph"><div class="scr">
+    <div class="sb lt"><span>9:41</span><em></em><span>5G ▮</span></div>
+    <div class="hs">
+     <div><i></i>Phone</div><div><i></i>Messages</div><div><i></i>Maps</div><div><i></i>Camera</div>
+     <div class="hl" data-n="4" style="border-radius:12px;padding:2px"><img class="appic" src="icon.png" alt="">Drivora</div>
+    </div>
+    <div class="dlg hl" data-n="3" style="top:auto;bottom:24px;left:20px;right:20px"><b>Add to Home screen</b><div class="rw" style="justify-content:flex-start;gap:10px"><img class="appic" style="width:34px;height:34px" src="icon.png" alt=""><span>Drivora</span></div><div class="rw" style="justify-content:flex-end;gap:14px;padding-right:6px;color:#1d4ed8;font-weight:700"><span>Cancel</span><span>Install</span></div></div>
+   </div></div><p class="cap">Install, then open from the icon</p></div>
+  </div>
+  <div>
+   <p class="sub">Android (Chrome)</p>
+   <ol class="co">
+    <li><div><b>Tap ⋮ (top right)</b><span>Opens Chrome's menu.</span></div></li>
+    <li><div><b>Tap Add to Home screen</b><span>Some phones say Install app instead.</span></div></li>
+    <li><div><b>Tap Install (or Add)</b><span>If asked, choose Install rather than Create shortcut.</span></div></li>
+    <li><div><b>Open Drivora from the new icon</b><span>Always open it this way at work. You stay signed in.</span></div></li>
+   </ol>
+  </div>
+ </div>
+</div></section>
+
+<!-- 1 LOGIN -->
+<section class="sec band" id="login"><div class="wrap">
+ <span class="num">1</span>
+ <h2>Contractor login (first-time setup)</h2>
+ <p class="intro">The admin creates your account. They give you your sign-in email and a temporary password. On your first sign-in, Drivora asks you to set your own password.</p>
+
+ <div class="step">
+  <div class="phones">
+   <div><div class="ph"><div class="scr">
+    <div class="sb"><span>9:41</span><em></em><span>5G ▮</span></div>
+    <div class="auth"><img class="wlogo" src="logo.png" alt="">
+     <div class="cd"><h4>Sign in</h4>
+      <span class="mu">Sign in as</span>
+      <div class="seg hl" data-n="1"><div>Driver</div><div class="on">Contractor</div></div>
+      <div class="f hl" data-n="2">Email<div class="in">mandeep@example.com</div></div>
+      <div class="f hl" data-n="3">Password<div class="in">••••••••<span class="mu">Show</span></div></div>
+      <div class="b hl" data-n="4">Sign in as Contractor</div>
+     </div></div>
+   </div></div><p class="cap">Sign-in screen</p></div>
+   <div><div class="ph"><div class="scr">
+    <div class="sb lt"><span>9:41</span><em></em><span>5G ▮</span></div>
+    <div class="auth lt">
+     <div class="cd"><h4>Set a new password</h4>
+      <div class="chip hl" data-n="5" style="white-space:normal;border-radius:8px;padding:7px;font-size:11px">This is your first login. Choose your own password before you continue.</div>
+      <div class="f">Temporary password<div class="in">••••••••</div></div>
+      <div class="f hl" data-n="6">New password<div class="in">••••••••••</div></div>
+      <div class="f">Confirm new password<div class="in">••••••••••</div></div>
+      <div class="mu" style="color:#166534">✓ At least 8 characters<br>✓ At least one letter and one number<br>✓ Different from your current password<br>✓ Both new passwords match</div>
+      <div class="b hl" data-n="7">Save and continue</div>
+     </div></div>
+   </div></div><p class="cap">Opens straight after the first sign-in</p></div>
+  </div>
+  <div>
+      <ol class="co">
+    <li><div><b>Choose Contractor</b><span>Drivers choose Driver.</span></div></li>
+    <li><div><b>Email</b><span>The email the admin gave you.</span></div></li>
+    <li><div><b>Temporary password</b><span>Tap Show to check what you typed.</span></div></li>
+    <li><div><b>Sign in as Contractor</b></div></li>
+    <li><div><b>First-login message</b><span>You are taken to this page automatically.</span></div></li>
+    <li><div><b>Your new password</b><span>8+ characters with a letter and a number. Each rule turns green when met.</span></div></li>
+    <li><div><b>Save and continue</b><span>Opens your dashboard. Use this password from now on.</span></div></li>
+   </ol>
+   <p class="tip">Forgot your password? Contractors ask the admin to reset it. Drivers ask their contractor.</p>
+  </div>
+ </div>
+</div></section>
+
+<!-- 2 HOME -->
+<section class="sec band" id="home"><div class="wrap">
+ <span class="num">2</span>
+ <h2>Dashboard overview</h2>
+ <p class="intro">Home shows your week at a glance. Tap ☰ (top left) to open the main menu.</p>
+ <div class="step">
+  <div class="phones">
+   <div><div class="ph"><div class="scr">
+    <div class="sb"><span>9:41</span><em></em><span>5G ▮</span></div>
+    <div class="tb"><span class="m hl l" data-n="1" style="padding:0 4px">☰</span><span>Drivora</span><span class="av hl" data-n="2">MS</span></div>
+    <div class="pg">
+     <span class="mu">Thu 17 Dec</span><h4>Hello, Mandeep</h4>
+     <div class="c2 hl" data-n="3"><div class="st"><b>3</b><span class="mu">Shifts today</span></div><div class="st"><b>1</b><span class="mu">Need a driver</span></div><div class="st"><b>3</b><span class="mu">Active drivers</span></div><div class="st"><b>14</b><span class="mu">Shifts this week</span></div></div>
+     <div class="cd hl" data-n="4"><div class="rw"><h5>Needs attention</h5><span class="mu" style="color:#1d4ed8">All shifts</span></div><div class="rw"><span>Fri 18 Dec · 05:00 · Woolworths Acacia Ridge</span><span class="chip wn">0/1</span></div></div>
+     <div class="cd"><h5>Hours this week</h5><div class="rw"><span>Amandeep Singh</span><b>38h 30m</b></div><div class="rw"><span>Deepinder Singh</span><b>40h 15m</b></div></div>
+     <div class="day hl" data-n="5"><span>+ Shift</span><span>+ Driver</span><span>Trucks</span><span>Sites</span></div>
+    </div></div></div><p class="cap">Home</p></div>
+   <div><div class="ph"><div class="scr">
+    <div class="sb"><span>9:41</span><em></em><span>5G ▮</span></div>
+    <div class="tb"><span class="m">☰</span><span>Drivora</span><span class="av">MS</span></div>
+    <div class="dr"><div class="sd">
+     <div class="nm"><b>Mandeep Singh</b><span>Contractor / Owner driver</span></div>
+     <a class="ac">Home</a><a>Shifts</a><a>Drivers</a><a>Trucks</a><a>Sites</a>
+     <a>Leave requests <span class="bd">1 waiting</span></a><a>Payments <span class="bd">2 unpaid</span></a><a>Run sheets</a><a>Add fuel</a>
+     <a>Notice board</a><a>Team chat <span class="bd">3 new</span></a>
+     <div class="hl" data-n="6" style="border-radius:8px;margin-top:2px"><p class="hd">My driving</p><a>My shifts</a><a>My hours</a><a>My availability</a></div>
+     <a style="margin-top:auto">Change password</a><a>Sign out</a>
+    </div><div class="sh"></div></div>
+   </div></div><p class="cap">Main menu (☰)</p></div>
+  </div>
+  <div>
+   <ol class="co">
+    <li><div><b>Menu ☰</b><span>Every page: Shifts, Drivers, Trucks, Sites, Leave, Payments, Run sheets, Fuel, Notice board, Team chat.</span></div></li>
+    <li><div><b>Your photo</b><span>Opens your profile: company details, photo and "Do you also drive?".</span></div></li>
+    <li><div><b>This week in numbers</b><span>Shifts today, shifts that still need a driver, active drivers, total shifts.</span></div></li>
+    <li><div><b>Needs attention</b><span>Upcoming shifts with no driver yet. Tap All shifts to fill them.</span></div></li>
+    <li><div><b>Quick buttons</b><span>Jump straight to add a shift or a driver, or open Trucks and Sites.</span></div></li>
+    <li><div><b>My driving</b><span>Only for owner-drivers: your own shifts, hours and availability.</span></div></li>
+   </ol>
+   <p class="tip">Orange badges in the menu show what is new or waiting, such as leave requests and unpaid invoices.</p>
+  </div>
+ </div>
+</div></section>
+
+<!-- 3 DRIVERS -->
+<section class="sec band" id="drivers"><div class="wrap">
+ <span class="num">3</span>
+ <h2>Add drivers</h2>
+ <p class="intro">Menu ☰ → Drivers → <b>+ Add driver</b>. Example: Deepinder Singh, then repeat for Amandeep Singh.</p>
+ <div class="step">
+  <div class="phones">
+   <div><div class="ph"><div class="scr">
+    <div class="sb"><span>9:41</span><em></em><span>5G ▮</span></div>
+    <div class="tb"><span class="m">☰</span><span>Drivora</span><span class="av">MS</span></div>
+    <div class="pg">
+     <div class="rw"><h4>Drivers</h4><span class="b hl" data-n="1" style="padding:6px 10px">+ Add driver</span></div>
+     <div class="cd"><div class="rw"><h5>Mandeep Singh (you)</h5><span class="chip ok">Active</span></div><span class="mu">Owner driver</span></div>
+     <div class="cd"><div class="rw"><h5>Amandeep Singh</h5><span class="chip ok">Active</span></div><span class="mu">XY57SD · 0412 555 102</span></div>
+     <div class="cd"><div class="rw"><h5>Deepinder Singh</h5><span class="chip ok">Active</span></div><span class="mu">XP40ZC · 0412 555 101</span></div>
+    </div></div></div><p class="cap">Drivers list</p></div>
+   <div><div class="ph"><div class="scr">
+    <div class="sb"><span>9:41</span><em></em><span>5G ▮</span></div>
+    <div class="tb"><span class="m">☰</span><span>Drivora</span><span class="av">MS</span></div>
+    <div class="pg"><div class="cd">
+     <div class="rw"><h4>Add driver</h4><span class="g">Cancel</span></div>
+     <div class="f hl" data-n="2">Full name *<div class="in">Deepinder Singh</div></div>
+     <div class="f hl" data-n="3">Email (used to sign in) *<div class="in">deepinder@example.com</div></div>
+     <div class="f">Mobile<div class="in">0412 555 101</div></div>
+     <div class="c2"><div class="f">Start date<div class="in">01/12/2026</div></div><div class="f hl" data-n="4">Usual truck<div class="in dd">XP40ZC</div></div></div>
+     <div class="f hl" data-n="5">Starting password *<div class="in">Welcome2026</div></div>
+     <div class="b hl" data-n="6">Add driver</div>
+    </div></div></div></div><p class="cap">Add driver form</p></div>
+  </div>
+  <div>
+   <ol class="co">
+    <li><div><b>+ Add driver</b></div></li>
+    <li><div><b>Full name</b><span>As it should show on shifts and invoices.</span></div></li>
+    <li><div><b>Email</b><span>The driver's user ID for signing in.</span></div></li>
+    <li><div><b>Usual truck (optional)</b><span>Pre-fills this truck when you allocate their shifts. Add trucks first to see them here.</span></div></li>
+    <li><div><b>Starting password</b><span>8+ characters with a letter and a number. The driver changes it at first sign-in.</span></div></li>
+    <li><div><b>Add driver</b><span>Drivora then shows a ready-made sign-in message to send them by text or email.</span></div></li>
+   </ol>
+  </div>
+ </div>
+</div></section>
+
+<!-- 4 SITES -->
+<section class="sec band" id="sites"><div class="wrap">
+ <span class="num">4</span>
+ <h2>Add sites</h2>
+ <p class="intro">Menu ☰ → Sites. A site is where drivers report for a shift. Put the client in the name so it's clear on every shift.</p>
+ <div class="step">
+  <div class="phones">
+   <div><div class="ph"><div class="scr">
+    <div class="sb"><span>9:41</span><em></em><span>5G ▮</span></div>
+    <div class="tb"><span class="m">☰</span><span>Drivora</span><span class="av">MS</span></div>
+    <div class="pg">
+     <h4>Sites</h4>
+     <div class="cd"><h5>Add a site</h5>
+      <div class="f hl" data-n="1">Site name *<div class="in">Woolworths Larapinta</div></div>
+      <div class="f hl" data-n="2">Address<div class="in">Linfox DC, Larapinta QLD</div></div>
+      <div class="b hl" data-n="3">Add site</div></div>
+     <div class="cd hl" data-n="4"><div class="rw"><h5>Woolworths Acacia Ridge</h5><span class="chip ok">Active</span></div><span class="mu">Acacia Ridge QLD</span>
+      <div class="rw"><h5>Woolworths Heathwood</h5><span class="chip ok">Active</span></div><span class="mu">Heathwood QLD</span>
+      <div class="rw"><h5>Woolworths Larapinta</h5><span class="chip ok">Active</span></div><span class="mu">Larapinta QLD</span></div>
+    </div></div></div><p class="cap">Sites</p></div>
+  </div>
+  <div>
+   <ol class="co">
+    <li><div><b>Site name</b><span>Client + location, for example Woolworths Larapinta, Woolworths Heathwood, Woolworths Acacia Ridge.</span></div></li>
+    <li><div><b>Address (optional)</b><span>Shown to drivers on their shift. Add the Linfox dock or gate if useful.</span></div></li>
+    <li><div><b>Add site</b><span>Repeat for each of the three sites.</span></div></li>
+    <li><div><b>Your sites</b><span>Active sites appear in the shift form. Tap Deactivate when a contract ends; past shifts are kept.</span></div></li>
+   </ol>
+   <p class="tip">Contracts from other clients work the same way: add each client's sites with the client name first.</p>
+  </div>
+ </div>
+</div></section>
+
+<!-- 5 TRUCKS -->
+<section class="sec band" id="trucks"><div class="wrap">
+ <span class="num">5</span>
+ <h2>Add trucks</h2>
+ <p class="intro">Menu ☰ → Trucks → <b>+ Add truck</b>. Example: XP40ZC, XY57SD and YD45TD, all Semi.</p>
+ <div class="step">
+  <div class="phones">
+   <div><div class="ph"><div class="scr">
+    <div class="sb"><span>9:41</span><em></em><span>5G ▮</span></div>
+    <div class="tb"><span class="m">☰</span><span>Drivora</span><span class="av">MS</span></div>
+    <div class="pg">
+     <div class="rw"><h4>Trucks</h4><span class="b hl" data-n="1" style="padding:6px 10px">+ Add truck</span></div>
+     <div class="cd"><h5>Add a truck</h5>
+      <div class="c2"><div class="f hl" data-n="2">Rego *<div class="in">XP40ZC</div></div><div class="f hl" data-n="3">Type *<div class="in dd">Semi</div></div>
+      <div class="f">Nickname<div class="in ph-t">e.g. Big Blue</div></div><div class="f">Year<div class="in">2021</div></div>
+      <div class="f hl" data-n="4">Rego expires<div class="in">30/06/2027</div></div><div class="f">Next service due<div class="in">15/02/2027</div></div></div>
+      <div class="f">Notes about this truck<div class="in" style="min-height:36px">Fuel card in the glovebox.</div></div>
+      <div class="rw" style="justify-content:flex-start;gap:6px"><span class="b hl" data-n="5" style="padding:6px 12px">Save truck</span><span class="g">Cancel</span></div></div>
+    </div></div></div><p class="cap">Add a truck</p></div>
+   <div><div class="ph"><div class="scr">
+    <div class="sb"><span>9:41</span><em></em><span>5G ▮</span></div>
+    <div class="tb"><span class="m">☰</span><span>Drivora</span><span class="av">MS</span></div>
+    <div class="pg">
+     <h4>Trucks</h4>
+     <div class="cd"><div class="rw"><h5>XP40ZC</h5><span class="chip ok">Active</span></div><span class="mu">Kenworth T610 2021 · Semi</span><span class="mu">Rego expires 30 Jun 2027 · in 195 days</span></div>
+     <div class="cd"><div class="rw"><h5>XY57SD</h5><span class="chip ok">Active</span></div><span class="mu">Volvo FH 2020 · Semi</span><span class="mu">Rego expires 12 Jan 2027 <span class="chip wn">in 26 days</span></span></div>
+     <div class="cd"><div class="rw"><h5>YD45TD</h5><span class="chip wn hl" data-n="6">In service</span></div><span class="mu">Mack Anthem 2022 · Semi</span><div class="f">Status<div class="in dd">In service</div></div></div>
+    </div></div></div><p class="cap">Your trucks</p></div>
+  </div>
+  <div>
+   <ol class="co">
+    <li><div><b>+ Add truck</b></div></li>
+    <li><div><b>Rego</b><span>The registration number, for example XP40ZC.</span></div></li>
+    <li><div><b>Type</b><span>Choose Semi (other options: Rigid, B-double, Van, Ute).</span></div></li>
+    <li><div><b>Rego and service dates (optional)</b><span>Drivora flags them in orange 30 days before they are due.</span></div></li>
+    <li><div><b>Save truck</b><span>Repeat for XY57SD and YD45TD.</span></div></li>
+    <li><div><b>Status</b><span>Set In service or Inactive so the truck can't be put on shifts.</span></div></li>
+   </ol>
+  </div>
+ </div>
+</div></section>
+
+<!-- 6 SHIFTS -->
+<section class="sec band" id="shifts"><div class="wrap">
+ <span class="num">6</span>
+ <h2>Allocate a shift</h2>
+ <p class="intro">Menu ☰ → Shifts → <b>+ Add</b>. Pick the site, day and time, then allocate a driver and a truck. Example: Woolworths Heathwood, Fri 18 Dec, 05:00, Deepinder Singh in XP40ZC.</p>
+ <div class="step">
+  <div class="phones">
+   <div><div class="ph"><div class="scr">
+    <div class="sb"><span>9:41</span><em></em><span>5G ▮</span></div>
+    <div class="tb"><span class="m">☰</span><span>Drivora</span><span class="av">MS</span></div>
+    <div class="pg"><div class="cd">
+     <div class="rw"><h4>New shift</h4><span class="g">Plan a week</span></div>
+     <div class="f hl" data-n="1">Site *<div class="in dd">Woolworths Heathwood</div></div>
+     <div class="c2"><div class="f hl" data-n="2">Date *<div class="in">18/12/2026</div></div><div class="f hl" data-n="3">Start time *<div class="in">05:00</div></div>
+     <div class="f">Vehicle type<div class="in dd">Semi</div></div><div class="f">Drivers needed<div class="in">1</div></div></div>
+     <div class="f">Notes for the driver<div class="in">Dock 4, report to gatehouse</div></div>
+     <h5>Allocate (optional)</h5>
+     <div class="f hl" data-n="4">Driver<div class="in dd">Deepinder Singh</div></div>
+     <div class="f hl" data-n="5">Truck<div class="in dd">XP40ZC · Semi</div></div>
+     <div class="b hl" data-n="6">Save shift</div>
+    </div></div></div></div><p class="cap">New shift with allocation</p></div>
+   <div><div class="ph"><div class="scr">
+    <div class="sb"><span>9:41</span><em></em><span>5G ▮</span></div>
+    <div class="tb"><span class="m">☰</span><span>Drivora</span><span class="av">MS</span></div>
+    <div class="pg">
+     <div class="rw"><h4>Shifts</h4><span class="rw" style="gap:4px"><span class="g">Plan week</span><span class="b" style="padding:6px 10px">+ Add</span></span></div>
+     <div class="g" style="text-align:center">‹ 14 Dec – 20 Dec ›</div>
+     <div class="cd"><div class="rw"><h5>Fri 18 Dec</h5></div>
+      <div class="rw"><b>05:00 · Woolworths Heathwood</b><span class="chip ok">1/1</span></div><span class="mu">Deepinder Singh · XP40ZC</span>
+      <div class="rw"><b>05:00 · Woolworths Acacia Ridge</b><span class="chip wn">0/1</span></div>
+      <div class="cd hl" data-n="7" style="background:#f8fafc">
+       <div class="f">Driver<div class="in dd">Amandeep Singh</div></div>
+       <div class="f">Truck<div class="in dd">XY57SD · Semi</div></div>
+       <div class="b">Allocate</div></div>
+     </div>
+    </div></div></div><p class="cap">Shifts week view</p></div>
+  </div>
+  <div>
+   <ol class="co">
+    <li><div><b>Site</b><span>Only active sites are listed. Tap + New site if it's missing.</span></div></li>
+    <li><div><b>Date</b></div></li>
+    <li><div><b>Start time</b><span>No finish time: drivers record when they actually finish.</span></div></li>
+    <li><div><b>Driver</b><span>Drivers marked Off that day, or already on another shift, can't be picked.</span></div></li>
+    <li><div><b>Truck</b><span>The driver's usual truck is suggested. Only active trucks are listed.</span></div></li>
+    <li><div><b>Save shift</b><span>The driver sees it straight away in My shifts, marked New.</span></div></li>
+    <li><div><b>Allocate later</b><span>On the Shifts page, tap Allocate driver under any shift that shows 0/1.</span></div></li>
+   </ol>
+   <p class="tip">Same run every week? Use <b>Plan week</b> to set a site, driver and truck for each day at once, or <b>Copy this week forward</b> on the Shifts page.</p>
+  </div>
+ </div>
+</div></section>
+
+<!-- 7 OPTIONS -->
+<section class="sec band" id="options"><div class="wrap">
+ <span class="num">7</span>
+ <h2>Contractor options at a glance</h2>
+ <div class="tbl"><table>
+  <thead><tr><th>Menu option</th><th>What it does</th></tr></thead>
+  <tbody>
+   <tr><td>Home</td><td>This week's numbers, shifts that need a driver, and each driver's hours.</td></tr>
+   <tr><td>Shifts</td><td>Create, edit, cancel, copy and allocate shifts week by week.</td></tr>
+   <tr><td>Drivers</td><td>Add drivers, see their details, hours and availability, and reset passwords.</td></tr>
+   <tr><td>Trucks</td><td>Add trucks, track rego and service dates, set status and notes.</td></tr>
+   <tr><td>Sites</td><td>Add the client sites drivers report to; activate or deactivate them.</td></tr>
+   <tr><td>Leave requests</td><td>Approve or decline drivers' leave.</td></tr>
+   <tr><td>Payments</td><td>See invoices drivers send you and mark them paid.</td></tr>
+   <tr><td>Run sheets</td><td>View the run sheets drivers upload each week.</td></tr>
+   <tr><td>Add fuel</td><td>Record a fuel fill for a truck, with an optional receipt photo.</td></tr>
+   <tr><td>Notice board</td><td>Post notices for your whole team.</td></tr>
+   <tr><td>Team chat</td><td>Message your drivers in one group chat.</td></tr>
+   <tr><td>Profile (your photo)</td><td>Company details, photo, and the "I also drive" switch.</td></tr>
+   <tr><td>Change password</td><td>Set a new password at any time.</td></tr>
+  </tbody>
+ </table></div>
+
+ <div class="owner">
+  <div class="ph"><div class="scr">
+   <div class="sb"><span>9:41</span><em></em><span>5G ▮</span></div>
+   <div class="tb"><span class="m">☰</span><span>Drivora</span><span class="av hl" data-n="1">MS</span></div>
+   <div class="pg">
+    <h4>Profile</h4>
+    <div class="cd"><h5>PB47 PTY LTD</h5><span class="mu">Mandeep Singh · Contractor</span></div>
+    <div class="cd hl" data-n="2"><h5>Do you also drive?</h5><span class="mu">Turn this on to put yourself on shifts and record your own hours.</span><div class="b">Yes, I also drive</div></div>
+    <div class="cd"><span class="mu">Then sign out and sign in again.</span></div>
+   </div></div></div>
+  <div>
+   <h3>Owner-drivers get the driver pages too</h3>
+   <p>Mandeep owns PB47 and also drives. One switch adds a <b>My driving</b> section to his menu, with the same pages a driver uses.</p>
+   <ol class="co" style="margin-top:16px">
+    <li><div><b>Tap your photo</b><span>Opens your profile.</span></div></li>
+    <li><div><b>Yes, I also drive</b><span>Sign out and back in. You now appear in the driver list and can allocate shifts to yourself.</span></div></li>
+   </ol>
+  </div>
+ </div>
+</div></section>
+
+<!-- 8 DRIVER -->
+<section class="sec band" id="driver"><div class="wrap">
+ <span class="num">8</span>
+ <h2>Driver guide</h2>
+ <p class="intro">For Deepinder, Amandeep and any driver. Sign in with <b>Driver</b> selected, using the email and starting password from your contractor. Set your own password on first sign-in (see step 1).</p>
+
+ <div class="step">
+  <div class="phones">
+   <div><div class="ph"><div class="scr">
+    <div class="sb"><span>9:41</span><em></em><span>5G ▮</span></div>
+    <div class="tb"><span class="m">☰</span><span>Drivora</span><span class="av">DS</span></div>
+    <div class="dr"><div class="sd">
+     <div class="nm"><b>Deepinder Singh</b><span>Driver</span></div>
+     <a class="ac hl" data-n="1">My shifts <span class="bd">1 new</span></a><a class="hl" data-n="2">My hours</a><a class="hl" data-n="3">My availability</a>
+     <a class="hl" data-n="4">Run sheets</a><a>Leave</a><a>Invoice</a><a>Payments</a><a>Add fuel</a><a>Notice board</a><a>Team chat</a>
+     <a style="margin-top:auto">Change password</a><a>Sign out</a>
+    </div><div class="sh"></div></div>
+   </div></div><p class="cap">Driver menu</p></div>
+   <div><div class="ph"><div class="scr">
+    <div class="sb"><span>9:41</span><em></em><span>5G ▮</span></div>
+    <div class="tb"><span class="m">☰</span><span>Drivora</span><span class="av">DS</span></div>
+    <div class="pg">
+     <h4>My shifts</h4>
+     <div class="g">‹ 14 Dec – 20 Dec ›</div>
+     <div class="cd" style="border-color:#1d4ed8"><div class="rw"><h5>Thu 17 Dec</h5><span class="chip">Today</span></div><b style="font-size:15px">Start 05:00</b><span><b>Woolworths Larapinta</b> · Larapinta QLD</span><span class="mu">Truck XP40ZC · Semi</span></div>
+     <div class="cd hl" data-n="1"><div class="rw"><h5>Fri 18 Dec</h5></div><div class="rw"><b style="font-size:15px">Start 05:00</b><span class="chip">New</span></div><span><b>Woolworths Heathwood</b></span><span class="mu">Truck XP40ZC · Semi</span><span class="chip" style="white-space:normal">Dock 4, report to gatehouse</span></div>
+     <div class="cd"><h5>Sat 19 Dec</h5><span class="mu">No shift</span></div>
+    </div></div></div><p class="cap">My shifts</p></div>
+  </div>
+  <div>
+   <ol class="co">
+    <li><div><b>My shifts</b><span>Your week: start time, site, address, truck and notes. New shifts are marked New.</span></div></li>
+    <li><div><b>My hours</b><span>Tap Start my day and Finish my day. Your hours add up for the week.</span></div></li>
+    <li><div><b>My availability</b><span>Mark each day Available or Off so you aren't booked on days off.</span></div></li>
+    <li><div><b>Run sheets</b><span>Photo or PDF of each day's run sheet, sent to your contractor weekly.</span></div></li>
+   </ol>
+  </div>
+ </div>
+
+ <div class="step">
+  <div class="phones">
+   <div><div class="ph"><div class="scr">
+    <div class="sb"><span>9:41</span><em></em><span>5G ▮</span></div>
+    <div class="tb"><span class="m">☰</span><span>Drivora</span><span class="av">DS</span></div>
+    <div class="pg">
+     <h4>My hours</h4>
+     <div class="cd"><h5>Today · Thu 17 Dec</h5><span class="mu">Started 04:52 · Woolworths Larapinta</span>
+      <div class="big hl" data-n="1" style="background:#1d4ed8">Finish my day</div></div>
+     <div class="cd"><h5>This week</h5>
+      <div class="rw"><span>Mon 14 Dec</span><b>10h 05m</b></div><div class="rw"><span>Tue 15 Dec</span><b>9h 50m</b></div><div class="rw"><span>Wed 16 Dec</span><b>10h 20m</b></div>
+      <div class="rw hl" data-n="2"><b>Total</b><b>30h 15m</b></div></div>
+    </div></div></div><p class="cap">My hours</p></div>
+   <div><div class="ph"><div class="scr">
+    <div class="sb"><span>9:41</span><em></em><span>5G ▮</span></div>
+    <div class="tb"><span class="m">☰</span><span>Drivora</span><span class="av">DS</span></div>
+    <div class="pg">
+     <h4>My availability</h4>
+     <div class="g">‹ 21 Dec – 27 Dec ›</div>
+     <div class="cd hl" data-n="3" style="gap:6px">
+      <div class="rw"><b>Mon</b><span class="av2"><span class="y">Available</span><span>Off</span></span></div>
+      <div class="rw"><b>Tue</b><span class="av2"><span class="y">Available</span><span>Off</span></span></div>
+      <div class="rw"><b>Wed</b><span class="av2"><span class="y">Available</span><span>Off</span></span></div>
+      <div class="rw"><b>Thu</b><span class="av2"><span>Available</span><span>Off</span></span></div>
+      <div class="rw"><b>Fri</b><span class="av2"><span>Available</span><span class="n">Off</span></span></div>
+      <div class="f">Reason (optional)<div class="in">Christmas</div></div>
+     </div>
+     <div class="b hl" data-n="4">Save availability</div>
+    </div></div></div><p class="cap">My availability</p></div>
+  </div>
+  <div>
+   <ol class="co">
+    <li><div><b>Start my day / Finish my day</b><span>Tap Start when you begin and Finish when you're done. Fix a time later if you forget.</span></div></li>
+    <li><div><b>Weekly total</b><span>Used for your invoice.</span></div></li>
+    <li><div><b>Available or Off</b><span>Tap again to clear. Add a reason if you like. Choose to save for 1, 2 or 4 weeks.</span></div></li>
+    <li><div><b>Save availability</b><span>For longer breaks, use Apply for leave.</span></div></li>
+   </ol>
+  </div>
+ </div>
+
+ <div class="tbl"><table>
+  <thead><tr><th>Other driver options</th><th>What it does</th></tr></thead>
+  <tbody>
+   <tr><td>Leave</td><td>Apply for leave (from and to dates, reason) and see if it's approved.</td></tr>
+   <tr><td>Invoice</td><td>Builds your weekly invoice from your hours. Send it or save as PDF.</td></tr>
+   <tr><td>Payments</td><td>See which invoices are paid.</td></tr>
+   <tr><td>Add fuel</td><td>Record fuel for your truck: amount, litres, odometer, receipt photo.</td></tr>
+   <tr><td>Notice board</td><td>Read notices from your contractor.</td></tr>
+   <tr><td>Team chat</td><td>Chat with your contractor and other drivers.</td></tr>
+   <tr><td>Your photo</td><td>Your profile: photo, phone, licence and compliance details.</td></tr>
+  </tbody>
+ </table></div>
+</div></section>
+
+<footer class="band"><div class="wrap"><p style="font-size:17px;font-weight:700;color:var(--ink)">Designed by Harinder Kaur</p><p style="margin-top:2px">harinder031998kaur@gmail.com</p><p style="margin-top:6px">Open the app: <a target="_top" href="https://drivora-a-tcms.vercel.app/"><b>https://drivora-a-tcms.vercel.app/</b></a></p><p style="margin-top:6px">Drivora user manual · Version 1.0 · December 2026</p></div></footer>
+</body>
+</html>
