@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api } from '../../api.js';
+import FileViewer from '../../components/FileViewer.jsx';
 import { addDays, niceDate } from '../../utils/dates.js';
 import { sizeText } from '../../utils/upload.js';
 
@@ -9,6 +10,7 @@ export default function TeamRunSheets() {
   const [driverId, setDriverId] = useState('');
   const [sheets, setSheets] = useState(null);
   const [error, setError] = useState('');
+  const [view, setView] = useState(null); // the file open in the viewer
 
   useEffect(() => {
     api('/drivers').then(list => {
@@ -31,6 +33,7 @@ export default function TeamRunSheets() {
 
   return (
     <>
+      {view && <FileViewer {...view} onClose={() => setView(null)} />}
       <div className="row" style={{ flexWrap: 'wrap', gap: 12 }}>
         <h1>Run sheets</h1>
         {drivers.length > 0 && (
@@ -60,7 +63,7 @@ export default function TeamRunSheets() {
                   <b>{niceDate(f.work_date)}</b><br />
                   <span className="muted" style={{ fontSize: 13 }}>{f.file_name} · {sizeText(f.size_bytes)} · deleted {niceDate(f.delete_on)}</span>
                 </span>
-                <a className="ghost quick" href={`/api/run-sheets/${f.run_sheet_id}/file`} target="_blank" rel="noreferrer">Open</a>
+                <button type="button" className="ghost quick" onClick={() => setView({ src: `/api/run-sheets/${f.run_sheet_id}/file`, title: f.file_name, isPdf: f.mime_type === 'application/pdf' })}>Open</button>
               </div>
             ))}
           </div>

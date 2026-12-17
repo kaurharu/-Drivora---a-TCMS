@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
-import { useOutletContext } from 'react-router-dom';
+import { useNavigate, useOutletContext } from 'react-router-dom';
 import { api } from '../../api.js';
 import WeekPicker from '../../components/WeekPicker.jsx';
+import WorkDayDialog from '../../components/WorkDayDialog.jsx';
 import { addDays, mondayOf, niceDate, todayISO, weekDays } from '../../utils/dates.js';
 
 export default function MyShifts() {
@@ -9,6 +10,15 @@ export default function MyShifts() {
   const [shifts, setShifts] = useState([]);
   const [error, setError] = useState('');
   const { refreshCounts } = useOutletContext() ?? {};
+  const [workShift, setWorkShift] = useState(null); // today's shift open in the Start/Finish popup
+  const navigate = useNavigate();
+  const today = todayISO();
+
+  // Today: open Start/Finish. A past day: go to My hours for that day. A future day: nothing to do yet.
+  function openShift(s) {
+    if (s.shift_date === today) setWorkShift(s);
+    else if (s.shift_date < today) navigate(`/driver/hours?date=${s.shift_date}`);
+  }
 
   useEffect(() => {
     api(`/me/shifts?from=${monday}&to=${addDays(monday, 6)}`)
@@ -22,6 +32,7 @@ export default function MyShifts() {
 
   return (
     <>
+      {workShift && <WorkDayDialog shift={workShift} onClose={() => setWorkShift(null)} />}
       <h1>My shifts</h1>
       <WeekPicker monday={monday} onChange={setMonday} />
       {error && <p className="error" role="alert">{error}</p>}
@@ -35,10 +46,18 @@ export default function MyShifts() {
               {day === todayISO() && <span className="chip info">Today</span>}
             </div>
             {dayShifts.length === 0 ? <p className="muted">No shift</p> : dayShifts.map(s => (
-              <div key={s.shift_id} className="shift">
+              <div key={s.shift_id} className={`shift${day <= today ? ' tappable' : ''}`}
+                {...(day <= today ? {
+                  role: 'button', tabIndex: 0,
+                  'aria-label': day === today ? 'Start or finish work for this shift' : `Hours for ${niceDate(day)}`,
+                  onClick: () => openShift(s),
+                  onKeyDown: e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openShift(s); } },
+                } : {})}>
                 <div className="row">
                   <b style={{ fontSize: 18 }}>Start {s.start_time}</b>
                   {s.is_new && <span className="chip info">New</span>}
+                  {day === today && <span className="chip ok">Tap to start or finish</span>}
+                  {day < today && <span className="muted tap-hint">My hours ›</span>}
                 </div>
                 <p><b>{s.site_name}</b>{s.site_address ? ` · ${s.site_address}` : ''}</p>
                 <p className="muted">

@@ -64,6 +64,7 @@ app.use((err, req, res, next) => {
   console.error(err);
   // A body that's too big gets a clear message instead of "Something went wrong"
   if (err.type === 'entity.too.large') return res.status(413).json({ message: 'That file is too large' });
+  if (err.publicMessage) return res.status(err.status ?? 500).json({ message: err.publicMessage });
   res.status(500).json({ message: 'Something went wrong' });
 });
 

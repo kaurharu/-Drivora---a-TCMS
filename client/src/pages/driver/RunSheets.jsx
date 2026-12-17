@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from '../../api.js';
 import ConfirmDialog from '../../components/ConfirmDialog.jsx';
+import FileViewer from '../../components/FileViewer.jsx';
 import { TrashIcon } from '../../components/Icons.jsx';
 import { addDays, niceDate, todayISO } from '../../utils/dates.js';
 import { sizeText, uploadFile } from '../../utils/upload.js';
@@ -12,6 +13,7 @@ export default function RunSheets() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [ask, setAsk] = useState(null);
+  const [view, setView] = useState(null); // the file open in the viewer
   const fileRef = useRef(null);
   const today = todayISO();
 
@@ -54,6 +56,7 @@ export default function RunSheets() {
 
   return (
     <>
+      {view && <FileViewer {...view} onClose={() => setView(null)} />}
       <h1>Run sheets</h1>
       <p className="chip warn" style={{ whiteSpace: 'normal', padding: 10, borderRadius: 10, maxWidth: 640 }}>
         Run sheets are deleted 30 days after upload. Download any you need to keep.
@@ -89,7 +92,7 @@ export default function RunSheets() {
                   <span className="muted" style={{ fontSize: 13 }}>{f.file_name} · {sizeText(f.size_bytes)} · deleted {niceDate(f.delete_on)}</span>
                 </span>
                 <span className="btn-row">
-                  <a className="ghost quick" href={`/api/run-sheets/${f.run_sheet_id}/file`} target="_blank" rel="noreferrer">Open</a>
+                  <button type="button" className="ghost quick" onClick={() => setView({ src: `/api/run-sheets/${f.run_sheet_id}/file`, title: f.file_name, isPdf: f.mime_type === 'application/pdf' })}>Open</button>
                   {!sentAt && (
                     <button className="icon-btn-sm red" title="Delete this run sheet" aria-label="Delete this run sheet"
                       onClick={() => setAsk({ title: 'Delete this run sheet?', message: `${niceDate(f.work_date)} · ${f.file_name}`, confirmLabel: 'Yes, delete', onConfirm: () => remove(f.run_sheet_id) })}>

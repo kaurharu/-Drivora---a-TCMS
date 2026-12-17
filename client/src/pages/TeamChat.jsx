@@ -1,3 +1,4 @@
+import FileViewer from '../components/FileViewer.jsx';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useOutletContext } from 'react-router-dom';
 import { api } from '../api.js';
@@ -16,6 +17,7 @@ function stamp(ts) {
 export default function TeamChat() {
   const { user } = useAuth();
   const { refreshCounts } = useOutletContext() ?? {};
+  const [view, setView] = useState(null); // the photo open in the viewer
   const [messages, setMessages] = useState(null);
   const [team, setTeam] = useState(null);
   const [text, setText] = useState('');
@@ -89,6 +91,7 @@ export default function TeamChat() {
 
   return (
     <div className="chat-page">
+      {view && <FileViewer {...view} onClose={() => setView(null)} />}
       <div>
         <h1>Team chat</h1>
         {team && <p className="muted">{team.trading_name || team.company_name} · {team.members} member{team.members === 1 ? '' : 's'}</p>}
@@ -107,7 +110,7 @@ export default function TeamChat() {
               )}
             </span>
             {m.has_photo
-              ? <a href={`/api/chat/${m.message_id}/photo`} target="_blank" rel="noreferrer"><img src={`/api/chat/${m.message_id}/photo`} alt={`Photo from ${m.author_name}`} className="bubble-photo" loading="lazy" /></a>
+              ? <button type="button" className="bubble-photo-btn" onClick={() => setView({ src: `/api/chat/${m.message_id}/photo`, title: `Photo from ${m.author_name}` })}><img src={`/api/chat/${m.message_id}/photo`} alt={`Photo from ${m.author_name}`} className="bubble-photo" loading="lazy" /></button>
               : <p className="bubble">{m.body}</p>}
           </div>
         ))}

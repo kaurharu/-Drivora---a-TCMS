@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { api } from '../../api.js';
 import WeekPicker from '../../components/WeekPicker.jsx';
 import { CheckIcon } from '../../components/Icons.jsx';
@@ -16,7 +17,9 @@ function minutesBetween(start, end) {
 
 export default function MyHours() {
   const today = todayISO();
-  const [monday, setMonday] = useState(mondayOf(today));
+  const [params] = useSearchParams();
+  const focusDay = /^\d{4}-\d{2}-\d{2}$/.test(params.get('date') ?? '') ? params.get('date') : null; // from tapping a shift
+  const [monday, setMonday] = useState(mondayOf(focusDay ?? today));
   const [entries, setEntries] = useState({});   // { "2026-12-14": { start, end, id, edited } }
   const [shiftDays, setShiftDays] = useState(new Set()); // days you have a shift (only those can have hours)
   const [changed, setChanged] = useState(new Set());     // days edited but not saved yet
@@ -113,7 +116,7 @@ export default function MyHours() {
           // Hours only on a shift day (or a day that already has hours, so it can be corrected)
           const canEnter = !future && (shiftDays.has(day) || Boolean(e.id));
           return (
-            <div key={day} className="hours-row">
+            <div key={day} className={`hours-row${day === focusDay ? ' focus' : ''}`}>
               <b>{niceDate(day)}{e.edited && <span className="chip warn" style={{ marginLeft: 6 }}>Edited</span>}</b>
               {canEnter ? (
                 <>

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from '../api.js';
 import ConfirmDialog from '../components/ConfirmDialog.jsx';
+import FileViewer from '../components/FileViewer.jsx';
 import { TrashIcon } from '../components/Icons.jsx';
 import { useAuth } from '../auth/AuthContext.jsx';
 import { addDays, niceDate, todayISO } from '../utils/dates.js';
@@ -18,6 +19,7 @@ export default function Fuel() {
   const [receipt, setReceipt] = useState(null);
   const [records, setRecords] = useState([]);
   const [message, setMessage] = useState('');
+  const [view, setView] = useState(null); // the file open in the viewer
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [ask, setAsk] = useState(null);
@@ -77,6 +79,7 @@ export default function Fuel() {
 
   return (
     <>
+      {view && <FileViewer {...view} onClose={() => setView(null)} />}
       <h1>Add fuel</h1>
 
       <form className="card" onSubmit={save} style={{ gap: 10, maxWidth: 640 }}>
@@ -107,7 +110,7 @@ export default function Fuel() {
               <b>{niceDate(r.fuel_date)} · {r.mine ? 'You' : r.entered_by_name}</b><br />
               <span className="muted" style={{ fontSize: 13 }}>
                 {r.litres ? `${Number(r.litres)} L · ` : ''}{r.odometer != null ? `${r.odometer.toLocaleString('en-AU')} km · ` : ''}
-                {r.has_receipt ? <a href={`/api/fuel/${r.fuel_id}/receipt`} target="_blank" rel="noreferrer">Receipt</a> : 'No receipt'}
+                {r.has_receipt ? <button type="button" className="link-btn" onClick={() => setView({ src: `/api/fuel/${r.fuel_id}/receipt`, title: 'Fuel receipt' })}>Receipt</button> : 'No receipt'}
               </span>
             </span>
             <span className="btn-row">
