@@ -105,13 +105,13 @@ export default function RunSheets() {
               <span className={`chip ${sentAt ? 'ok' : 'info'}`}>{sentAt ? 'Sent' : `${files.length} file${files.length === 1 ? '' : 's'}`}</span>
             </div>
             {files.map(f => (
-              <div key={f.run_sheet_id} className="kv">
-                <span>
-                  <b>{niceDate(f.work_date)}</b><br />
-                  <span className="muted" style={{ fontSize: 13 }}>{f.file_name} · {sizeText(f.size_bytes)} · deleted {niceDate(f.delete_on)}</span>
-                </span>
-                <span className="btn-row">
-                  <button type="button" className="ghost quick" onClick={() => setView({ src: `/api/run-sheets/${f.run_sheet_id}/file`, title: f.file_name, isPdf: f.mime_type === 'application/pdf' })}>Open</button>
+              <div key={f.run_sheet_id} className="kv sheet-row">
+                <button type="button" className="sheet-open" title="Open this run sheet"
+                  onClick={() => setView({ src: `/api/run-sheets/${f.run_sheet_id}/file`, title: f.file_name, isPdf: f.mime_type === 'application/pdf' })}>
+                  <b>{niceDate(f.work_date)}</b>
+                  <span className="muted">{f.file_name} · {sizeText(f.size_bytes)} · deleted {niceDate(f.delete_on)}</span>
+                </button>
+                <span className="sheet-actions">
                   <button className="icon-btn-sm" title="Replace with a different photo" aria-label="Replace this run sheet" disabled={busy}
                     onClick={() => setAsk({ title: 'Replace this run sheet?', message: `${niceDate(f.work_date)} · ${f.file_name}. Pick the right photo next${sentAt ? '. Your contractor will see the new one.' : '.'}`, confirmLabel: 'Choose photo', cancelLabel: 'Cancel', onConfirm: () => pickReplacement(f.run_sheet_id) })}>
                     <EditIcon />

@@ -375,3 +375,12 @@ a.quick { min-height: 40px; padding: 0 14px; justify-content: center; }
 .work-day .work-status { white-space: normal; padding: 10px; border-radius: 10px; font-size: 15px; }
 .hours-row.focus { background: rgba(29, 78, 216, .08); border-radius: 8px; }
 .work-day { background: #fff; padding: 16px; border-radius: 14px; display: flex; flex-direction: column; }
+
+
+/* ---------- Added in Part 18b: tap a run sheet to open it; icons stay on one line ---------- */
+.sheet-row { align-items: center; }
+.sheet-open { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 2px;
+  background: none; border: 0; padding: 4px 0; text-align: left; color: inherit; font: inherit; cursor: pointer; min-height: 0; }
+.sheet-open .muted { font-size: 13px; overflow-wrap: anywhere; }
+.sheet-open:hover b, .sheet-open:focus-visible b { color: var(--blue); text-decoration: underline; }
+.sheet-actions { display: flex; gap: 6px; flex-shrink: 0; flex-wrap: nowrap; align-items: center; }

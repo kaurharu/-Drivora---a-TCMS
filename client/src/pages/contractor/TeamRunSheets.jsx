@@ -58,12 +58,12 @@ export default function TeamRunSheets() {
               <span className="chip ok">{files.length} file{files.length === 1 ? '' : 's'}</span>
             </div>
             {files.map(f => (
-              <div key={f.run_sheet_id} className="kv">
-                <span>
-                  <b>{niceDate(f.work_date)}</b><br />
-                  <span className="muted" style={{ fontSize: 13 }}>{f.file_name} · {sizeText(f.size_bytes)} · deleted {niceDate(f.delete_on)}</span>
-                </span>
-                <button type="button" className="ghost quick" onClick={() => setView({ src: `/api/run-sheets/${f.run_sheet_id}/file`, title: f.file_name, isPdf: f.mime_type === 'application/pdf' })}>Open</button>
+              <div key={f.run_sheet_id} className="kv sheet-row">
+                <button type="button" className="sheet-open" title="Open this run sheet"
+                  onClick={() => setView({ src: `/api/run-sheets/${f.run_sheet_id}/file`, title: f.file_name, isPdf: f.mime_type === 'application/pdf' })}>
+                  <b>{niceDate(f.work_date)}</b>
+                  <span className="muted">{f.file_name} · {sizeText(f.size_bytes)} · deleted {niceDate(f.delete_on)}</span>
+                </button>
               </div>
             ))}
           </div>
