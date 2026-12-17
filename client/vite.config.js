@@ -13,7 +13,9 @@ export default defineConfig({
         name: 'Drivora',
         short_name: 'Drivora',
         description: 'Shifts, hours and availability for transport contractors and drivers',
+        id: '/',
         start_url: '/',
+        scope: '/',
         display: 'standalone',      // opens full screen, without the browser address bar
         orientation: 'portrait',
         background_color: '#0F2A44',
@@ -29,7 +31,7 @@ export default defineConfig({
         navigateFallbackDenylist: [/^\/api/, /^\/manual/],
         // The Help page opens /manual/index.html?role=driver: ignore "role" so the saved copy still matches
         ignoreURLParametersMatching: [/^utm_/, /^fbclid$/, /^role$/],
-        globPatterns: ['**/*.{js,css,html,png,svg}'],
+        globPatterns: ['**/*.{js,css,html,png,svg,webmanifest}'],
         runtimeCaching: [
           { urlPattern: ({ url }) => url.pathname.startsWith('/api'), handler: 'NetworkOnly' },
         ],
