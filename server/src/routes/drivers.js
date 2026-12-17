@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import bcrypt from 'bcryptjs';
 import { z } from 'zod';
+import { driverInviteMessage } from '../messages.js';
 import { pool, query } from '../db.js';
 import { requireAuth, requireRole, requirePasswordChanged } from '../middleware/auth.js';
 
@@ -81,20 +82,12 @@ router.post('/', async (req, res) => {
        VALUES ($1, $2, $3, $4) RETURNING driver_id`,
       [u.rows[0].user_id, req.user.contractorId, d.joiningDate || null, d.regularTruckId ?? null]
     );
-    const company = await client.query(
-      'SELECT COALESCE(trading_name, company_name) AS name FROM contractors WHERE contractor_id = $1',
-      [req.user.contractorId]
-    );
     await client.query('COMMIT');
 
-    const firstName = d.fullName.split(' ')[0];
-    const inviteMessage =
-      `Hi ${firstName}, ${company.rows[0].name} has added you to Drivora.\n` +
-      `Sign in at ${process.env.CLIENT_ORIGIN} as a Driver.\n` +
-      `Email: ${d.email}\nStarting password: ${d.startingPassword}\n` +
-      `You'll be asked to choose your own password the first time you sign in.`;
+    const inviteMessage = await driverInviteMessage({
+      contractorId: req.user.contractorId, driverName: d.fullName, email: d.email, startingPassword: d.startingPassword });
 
-    res.status(201).json({ driverId: dr.rows[0].driver_id, email: d.email, inviteMessage });
+    res.status(201).json({ driverId: dr.rows[0].driver_id, email: d.email, phone: d.phone || null, inviteMessage });
   } catch (err) {
     await client.query('ROLLBACK');
     if (err.code === '23505') return res.status(409).json({ message: 'That email is already registered' });

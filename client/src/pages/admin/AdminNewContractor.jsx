@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../../api.js';
+import SendMessage from '../../components/SendMessage.jsx';
 
 const EMPTY = { companyName: '', tradingName: '', abn: '', acn: '', gstRegistered: false, fullName: '', email: '', phone: '' };
 
@@ -33,16 +34,13 @@ export default function AdminNewContractor() {
 
   // ---- After saving: show the login details once ----
   if (created) {
-    const details = `Drivora sign-in (Contractor)\nEmail: ${created.email}\nTemporary password: ${created.tempPassword}`;
     return (
       <div className="card" style={{ maxWidth: 560 }}>
         <span className="chip ok" style={{ alignSelf: 'flex-start' }}>Created</span>
         <h1>{created.company}</h1>
-        <p>Email: <b>{created.email}</b></p>
-        <p>Temporary password: <b style={{ fontFamily: 'monospace', fontSize: 16 }}>{created.tempPassword}</b></p>
-        <p className="muted">This password is shown only once. They must change it at first login.</p>
-        <button className="ghost" onClick={() => navigator.clipboard?.writeText(details)}>Copy login details</button>
-        <Link to="/admin/contractors" className="btn" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', textDecoration: 'none' }}>Back to contractors</Link>
+        <p className="muted">Send them their login details. The password is shown only once, and they must change it at first login.</p>
+        <SendMessage message={created.loginMessage} email={created.email} phone={created.phone} />
+        <Link to="/admin/contractors" className="ghost quick">Back to contractors</Link>
       </div>
     );
   }

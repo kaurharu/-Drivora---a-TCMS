@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../../api.js';
+import SendMessage from '../../components/SendMessage.jsx';
 
 const FILTERS = [
   { value: '', label: 'All' },
@@ -41,7 +42,7 @@ export default function AdminContractors() {
   async function resetPassword(c) {
     try {
       const r = await api(`/admin/contractors/${c.contractor_id}/reset-password`, { method: 'POST' });
-      setNotice({ company: c.company_name, email: r.email, tempPassword: r.tempPassword });
+      setNotice({ company: c.company_name, ...r });
     } catch (err) {
       setError(err.message);
     }
@@ -74,11 +75,9 @@ export default function AdminContractors() {
       {notice && (
         <div className="card" style={{ borderColor: '#93C5FD', background: '#EFF6FF' }} role="status">
           <h2>New temporary password for {notice.company}</h2>
-          <p>Email: <b>{notice.email}</b></p>
-          <p>Temporary password: <b style={{ fontFamily: 'monospace', fontSize: 16 }}>{notice.tempPassword}</b></p>
-          <p className="muted">This is shown only once. They'll choose their own password when they sign in.</p>
+          <p className="muted">This password is shown only once. They'll choose their own when they sign in.</p>
+          <SendMessage message={notice.loginMessage} email={notice.email} phone={notice.phone} />
           <div className="row" style={{ justifyContent: 'flex-start' }}>
-            <button className="ghost" onClick={() => navigator.clipboard?.writeText(`Email: ${notice.email}\nTemporary password: ${notice.tempPassword}`)}>Copy login details</button>
             <button className="ghost" onClick={() => setNotice(null)}>Done</button>
           </div>
         </div>

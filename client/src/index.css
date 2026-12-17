@@ -335,3 +335,11 @@ a.quick { min-height: 40px; padding: 0 14px; justify-content: center; }
   .hours-row > .hours-none { grid-column: 2 / -1; }
   .hours-row > .hours-total { grid-column: auto; font-size: 14px; color: inherit; font-weight: 700; }
 }
+
+
+/* ---------- Added in Part 13: login message with send buttons ---------- */
+.send-message { display: flex; flex-direction: column; gap: 10px; }
+.message-box { white-space: pre-wrap; background: var(--bg); border: 1px solid var(--line); padding: 12px; border-radius: 10px; margin: 0;
+  font-family: inherit; font-size: 14px; line-height: 1.45; overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; }
+.send-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+.send-buttons > * { flex: 1 1 120px; justify-content: center; }

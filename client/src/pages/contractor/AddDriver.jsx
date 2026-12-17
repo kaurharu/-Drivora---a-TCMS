@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../../api.js';
+import SendMessage from '../../components/SendMessage.jsx';
 
 const EMPTY = { fullName: '', email: '', phone: '', joiningDate: '', regularTruckId: '', startingPassword: '' };
 
@@ -10,7 +11,6 @@ export default function AddDriver() {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [created, setCreated] = useState(null);
-  const [copied, setCopied] = useState(false);
 
   useEffect(() => { api('/trucks?status=active').then(setTrucks).catch(() => {}); }, []);
 
@@ -29,26 +29,13 @@ export default function AddDriver() {
     }
   }
 
-  // Phones get the share sheet (SMS, WhatsApp, email...). Laptops copy to the clipboard.
-  async function share() {
-    if (navigator.share) {
-      try { await navigator.share({ title: 'Your Drivora login', text: created.inviteMessage }); } catch { /* cancelled */ }
-    } else {
-      await navigator.clipboard?.writeText(created.inviteMessage);
-      setCopied(true);
-    }
-  }
-
   if (created) {
     return (
       <div className="card" style={{ maxWidth: 560 }}>
         <span className="chip ok" style={{ alignSelf: 'flex-start' }}>Driver added</span>
         <h1>{form.fullName}</h1>
         <p className="muted">Send them this message so they can sign in:</p>
-        <pre style={{ whiteSpace: 'pre-wrap', background: 'var(--bg)', padding: 12, borderRadius: 10, margin: 0, fontFamily: 'inherit' }}>{created.inviteMessage}</pre>
-        <button className="btn" onClick={share}>{copied ? 'Copied ✓' : 'Share login details'}</button>
-        <a className="ghost" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', textDecoration: 'none' }}
-           href={`mailto:${created.email}?subject=${encodeURIComponent('Your Drivora login')}&body=${encodeURIComponent(created.inviteMessage)}`}>Send by email</a>
+        <SendMessage message={created.inviteMessage} email={created.email} phone={created.phone} />
         <Link to="/contractor/drivers" className="ghost quick">Back to drivers</Link>
       </div>
     );
